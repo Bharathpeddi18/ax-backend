@@ -1,13 +1,13 @@
 import * as announcementRepository from "./repository.ts";
-import type { I_Announcement, I_CreateAnnouncement, I_UpdateAnnouncement } from "./types.ts";
+import type { I_Announcement, I_UpdateAnnouncement } from "./types.ts";
 
 // region create
-export const createAnnouncement = async (data: I_CreateAnnouncement) : Promise<I_CreateAnnouncement> => {
+export const createAnnouncement = async (data: I_Announcement) : Promise<I_Announcement> => {
     return announcementRepository.createAnnouncement(data)
 }
 
 // region update
-export const updateAnnouncement = async (announcementId: string, data: I_UpdateAnnouncement) : Promise<I_UpdateAnnouncement> => {
+export const updateAnnouncement = async (announcementId: string, data: I_Announcement) : Promise<I_Announcement> => {
     return announcementRepository.updateAnnouncement(announcementId, data)
 }
 

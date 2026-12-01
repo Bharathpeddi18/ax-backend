@@ -1,16 +1,17 @@
 import { pool } from "../../../config/database.ts";
 import { DB_TABLE_NAMES } from "../../../config/global.config.ts";
-import { I_Announcement, I_CreateAnnouncement, I_UpdateAnnouncement } from "./types.ts";
+import { I_Announcement } from "./types.ts";
 
 const TABLE_NAME = DB_TABLE_NAMES.content_management.announcements;
 
 // region create
-export const createAnnouncement = async (data: I_CreateAnnouncement): Promise<I_CreateAnnouncement> => {
-    const { title, description, expiry_date, is_archived, created_by, created_at, modified_by, modified_at } = data;
+export const createAnnouncement = async (data: I_Announcement): Promise<I_Announcement> => {
+    const { id, title, description, expiry_date, is_archived, created_by, created_at, modified_by, modified_at } = data;
 
-    const query = await pool.query<I_CreateAnnouncement>(
+    const query = await pool.query<I_Announcement>(
         `INSERT INTO ${TABLE_NAME}
             (
+                id,
                 title,
                 description,
                 expiry_date,
@@ -21,20 +22,20 @@ export const createAnnouncement = async (data: I_CreateAnnouncement): Promise<I_
                 modified_by
             )
             VALUES(
-                $1, $2, $3, $4, $5, $6, $7, $8
+                $1, $2, $3, $4, $5, $6, $7, $8, $9
             )
         RETURNING *`,
-        [title, description, expiry_date, is_archived, created_at, modified_at, created_by, modified_by]
+        [id, title, description, expiry_date, is_archived, created_at, modified_at, created_by, modified_by]
     );
 
     return query.rows[0];
 };
 
 // region update
-export const updateAnnouncement = async (announcementId:string, data: I_UpdateAnnouncement): Promise<I_UpdateAnnouncement> => {
+export const updateAnnouncement = async (announcementId:string, data: I_Announcement): Promise<I_Announcement> => {
     const {title, description, expiry_date, is_archived, modified_by, modified_at} = data
 
-    const query = await pool.query<I_UpdateAnnouncement>(
+    const query = await pool.query<I_Announcement>(
         `UPDATE ${TABLE_NAME}
         SET 
             title = $2,

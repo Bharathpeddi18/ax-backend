@@ -8,16 +8,6 @@ datasource db {
   schemas  = ["public", "schema_content_management", "schema_users"]
 }
 
-model students {
-  id       Int     @id @default(autoincrement())
-  name     String  @db.VarChar(255)
-  class_id Int
-  photo_id String? @db.Uuid
-  email    String? @db.VarChar(255)
-
-  @@schema("public")
-}
-
 model table_announcements {
   title                                                    String      @db.VarChar(256)
   description                                              String

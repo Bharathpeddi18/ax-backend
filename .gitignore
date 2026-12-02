@@ -1,4 +1,19 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+
+# Environment variables
 .env
-/src/generated/prisma
+.env.*
+!.env.example
+
+# Generated Prisma Client
+/src/generated/prisma/
+
+# Database exports and backups
+existing_schema.sql
+0_init_migration.sql
+*.dump
+*.backup

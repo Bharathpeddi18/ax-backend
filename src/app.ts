@@ -1,6 +1,5 @@
 import express, { Request, Response } from "express";
 import cors from "cors";
-import studentsRoutes from "./routes/students.routes.ts";
 import contentManagementRoutes from './modules/content-management/routes.ts'
 
 const app = express();
@@ -24,7 +23,5 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 app.use('/api/content-management', contentManagementRoutes)
-
-app.use('/api', studentsRoutes);
 
 export default app;

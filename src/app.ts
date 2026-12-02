@@ -11,7 +11,9 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(express.json({
+  limit: '100mb'
+}));
 
 // Root route (prevents 404 "Cannot GET /" when visiting the root Azure URL in browser)
 app.get("/", (_req: Request, res: Response) => {

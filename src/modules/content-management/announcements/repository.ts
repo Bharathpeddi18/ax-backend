@@ -5,13 +5,12 @@ import { I_Announcement } from "./types.ts";
 const TABLE_NAME = DB_TABLE_NAMES.content_management.announcements;
 
 // region create
-export const createAnnouncement = async (data: I_Announcement): Promise<I_Announcement> => {
-    const { id, title, description, expiry_date, is_archived, created_by, created_at, modified_by, modified_at } = data;
+export const createAnnouncement = async (data: Omit<I_Announcement, 'id'>): Promise<Omit<I_Announcement, 'id'>> => {
+    const { title, description, expiry_date, is_archived, created_by, created_at, modified_by, modified_at } = data;
 
-    const query = await pool.query<I_Announcement>(
+    const query = await pool.query<Omit<I_Announcement, 'id'>>(
         `INSERT INTO ${TABLE_NAME}
             (
-                id,
                 title,
                 description,
                 expiry_date,
@@ -22,17 +21,17 @@ export const createAnnouncement = async (data: I_Announcement): Promise<I_Announ
                 modified_by
             )
             VALUES(
-                $1, $2, $3, $4, $5, $6, $7, $8, $9
+                $1, $2, $3, $4, $5, $6, $7, $8
             )
         RETURNING *`,
-        [id, title, description, expiry_date, is_archived, created_at, modified_at, created_by, modified_by]
+        [title, description, expiry_date, is_archived, created_at, modified_at, created_by, modified_by]
     );
 
     return query.rows[0];
 };
 
 // region update
-export const updateAnnouncement = async (announcementId:string, data: I_Announcement): Promise<I_Announcement> => {
+export const updateAnnouncement = async (announcementId:string, data: Omit<I_Announcement, 'id' | 'created_by' | 'created_at'>): Promise<I_Announcement> => {
     const {title, description, expiry_date, is_archived, modified_by, modified_at} = data
 
     const query = await pool.query<I_Announcement>(

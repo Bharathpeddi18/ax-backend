@@ -34,7 +34,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
 };
 
 // region update
-export const updateAnnouncement = async (req: Request, res: Response): Promise<void> => {
+export const updateAnnouncement = async (req: Request, res: Response) => {
     try{
         const validatedData = schemaAnnouncementUpdate.safeParse(req.body)
 
@@ -47,7 +47,7 @@ export const updateAnnouncement = async (req: Request, res: Response): Promise<v
             return
         }
 
-        const announcement = await announcementService.updateAnnouncement(req.params.id as string,validatedData.data)
+        const announcement = await announcementService.updateAnnouncement(Number(req.params.id),validatedData.data)
 
         res.status(201).json({
             success: true,
@@ -65,9 +65,9 @@ export const updateAnnouncement = async (req: Request, res: Response): Promise<v
 }
 
 // region dalete
-export const deleteAnnouncement = async (req: Request, res: Response): Promise<void> => {
+export const deleteAnnouncement = async (req: Request, res: Response) => {
     try{
-        const announcement = await announcementService.deleteAnnouncement(req.params.id as string)
+        const announcement = await announcementService.deleteAnnouncement(Number(req.params.id))
 
         if (!announcement) {
             res.status(404).json({
@@ -93,9 +93,9 @@ export const deleteAnnouncement = async (req: Request, res: Response): Promise<v
 }
 
 // region getOne
-export const getAnnouncement = async (req: Request, res: Response): Promise<void> => {
+export const getAnnouncement = async (req: Request, res: Response) => {
     try {
-        const announcement = await announcementService.getAnnouncement(req.params.id as string)
+        const announcement = await announcementService.getAnnouncement(Number(req.params.id))
 
         if (!announcement) {
             res.status(404).json({
@@ -120,7 +120,7 @@ export const getAnnouncement = async (req: Request, res: Response): Promise<void
 };
 
 // region getAll
-export const getAllAnnouncements = async (req: Request, res: Response): Promise<void> => {
+export const getAllAnnouncements = async (req: Request, res: Response) => {
     try {
         const announcements = await announcementService.getAllAnnouncements()
 

@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public", "schema_content_management", "schema_users"]
+}
+
+model students {
+  id       Int     @id @default(autoincrement())
+  name     String  @db.VarChar(255)
+  class_id Int
+  photo_id String? @db.Uuid
+  email    String? @db.VarChar(255)
+
+  @@schema("public")
+}
+
+model table_announcements {
+  title                                                    String      @db.VarChar(256)
+  description                                              String
+  expiry_date                                              DateTime    @db.Timestamptz(6)
+  is_archived                                              Boolean
+  created_at                                               DateTime    @db.Timestamptz(6)
+  modified_at                                              DateTime    @db.Timestamptz(6)
+  modified_by                                              String      @db.Uuid
+  created_by                                               String      @db.Uuid
+  id                                                       Int         @id @default(autoincrement())
+  table_users_table_announcements_created_byTotable_users  table_users @relation("table_announcements_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "announcements_table_created_by_fkey")
+  table_users_table_announcements_modified_byTotable_users table_users @relation("table_announcements_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "announcements_table_modified_by_fkey")
+
+  @@schema("schema_content_management")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model table_calendar {
+  id                                                  String      @id(map: "calendar_events_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                                               String      @db.VarChar(256)
+  description                                         String?
+  start_date                                          DateTime    @db.Timestamptz(6)
+  end_date                                            DateTime    @db.Timestamptz(6)
+  is_all_day                                          Boolean
+  recurrence_type                                     String      @default("none") @db.VarChar(20)
+  is_archived                                         Boolean
+  created_at                                          DateTime    @db.Timestamptz(6)
+  modified_at                                         DateTime    @db.Timestamptz(6)
+  created_by                                          String      @db.Uuid
+  modified_by                                         String      @db.Uuid
+  table_users_table_calendar_created_byTotable_users  table_users @relation("table_calendar_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "calendar_events_table_created_by_fkey")
+  table_users_table_calendar_modified_byTotable_users table_users @relation("table_calendar_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "calendar_events_table_modified_by_fkey")
+
+  @@schema("schema_content_management")
+}
+
+model table_knowledge_articles {
+  id                                                            String      @id(map: "knowledge_graph_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                                                         String      @db.VarChar(256)
+  description                                                   String
+  is_archived                                                   Boolean     @default(false)
+  created_at                                                    DateTime    @db.Timestamptz(6)
+  modified_at                                                   DateTime    @db.Timestamptz(6)
+  created_by                                                    String      @db.Uuid
+  modified_by                                                   String      @db.Uuid
+  table_users_table_knowledge_articles_created_byTotable_users  table_users @relation("table_knowledge_articles_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "knowledge_graph_table_created_by_fkey")
+  table_users_table_knowledge_articles_modified_byTotable_users table_users @relation("table_knowledge_articles_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "knowledge_graph_table_modified_by_fkey")
+
+  @@schema("schema_content_management")
+}
+
+model table_point_of_contacts {
+  id                                                           String      @id(map: "points_of_contact_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                                      String      @db.Uuid
+  role                                                         String      @db.VarChar(256)
+  mobile_number                                                String      @db.VarChar(20)
+  is_archived                                                  Boolean
+  created_at                                                   DateTime    @db.Timestamptz(6)
+  modified_at                                                  DateTime    @db.Timestamptz(6)
+  created_by                                                   String      @db.Uuid
+  modified_by                                                  String      @db.Uuid
+  table_users_table_point_of_contacts_created_byTotable_users  table_users @relation("table_point_of_contacts_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "points_of_contact_table_created_by_fkey")
+  table_users_table_point_of_contacts_modified_byTotable_users table_users @relation("table_point_of_contacts_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "points_of_contact_table_modified_by_fkey")
+  table_users_table_point_of_contacts_user_idTotable_users     table_users @relation("table_point_of_contacts_user_idTotable_users", fields: [user_id], references: [id], onUpdate: NoAction, map: "points_of_contact_table_user_id_fkey")
+
+  @@schema("schema_content_management")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model table_policy_memos_guidelines {
+  id                                                                 String                          @id(map: "policy_memos_guidelines_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                                                              String                          @db.VarChar(256)
+  type                                                               String                          @db.VarChar(10)
+  is_archived                                                        Boolean
+  created_at                                                         DateTime                        @db.Timestamptz(6)
+  modified_at                                                        DateTime                        @db.Timestamptz(6)
+  created_by                                                         String                          @db.Uuid
+  modified_by                                                        String                          @db.Uuid
+  blob_id                                                            String?                         @db.Uuid
+  parent_id                                                          String?                         @db.Uuid
+  table_users_table_policy_memos_guidelines_created_byTotable_users  table_users                     @relation("table_policy_memos_guidelines_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "policy_memos_guidelines_table_created_by_fkey")
+  table_users_table_policy_memos_guidelines_modified_byTotable_users table_users                     @relation("table_policy_memos_guidelines_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "policy_memos_guidelines_table_modified_by_fkey")
+  table_policy_memos_guidelines                                      table_policy_memos_guidelines?  @relation("table_policy_memos_guidelinesTotable_policy_memos_guidelines", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "policy_memos_guidelines_table_parent_id_fkey")
+  other_table_policy_memos_guidelines                                table_policy_memos_guidelines[] @relation("table_policy_memos_guidelinesTotable_policy_memos_guidelines")
+
+  @@schema("schema_content_management")
+}
+
+model table_question_and_answers {
+  id                                                              String      @id(map: "question_and_answers_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question                                                        String      @db.VarChar(256)
+  answer                                                          String
+  is_archived                                                     Boolean     @default(false)
+  created_at                                                      DateTime    @db.Timestamptz(6)
+  modified_at                                                     DateTime    @db.Timestamptz(6)
+  created_by                                                      String      @db.Uuid
+  modified_by                                                     String      @db.Uuid
+  table_users_table_question_and_answers_created_byTotable_users  table_users @relation("table_question_and_answers_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "question_and_answers_table_created_by_fkey")
+  table_users_table_question_and_answers_modified_byTotable_users table_users @relation("table_question_and_answers_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "question_and_answers_table_modified_by_fkey")
+
+  @@schema("schema_content_management")
+}
+
+model table_quick_links {
+  id                                                     String      @id(map: "quick_links_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                                                  String      @db.VarChar(256)
+  link                                                   String
+  is_archived                                            Boolean     @default(false)
+  created_at                                             DateTime    @db.Timestamptz(6)
+  modified_at                                            DateTime    @db.Timestamptz(6)
+  created_by                                             String      @db.Uuid
+  modified_by                                            String      @db.Uuid
+  table_users_table_quick_links_created_byTotable_users  table_users @relation("table_quick_links_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "quick_links_table_created_by_fkey")
+  table_users_table_quick_links_modified_byTotable_users table_users @relation("table_quick_links_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "quick_links_table_modified_by_fkey")
+
+  @@schema("schema_content_management")
+}
+
+model table_users {
+  id                                                                                   String                          @id(map: "users_table_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  first_name                                                                           String                          @db.VarChar(256)
+  last_name                                                                            String?                         @db.VarChar(256)
+  email                                                                                String                          @unique(map: "users_table_email_key") @db.VarChar(256)
+  user_name                                                                            String                          @db.VarChar(256)
+  password_hash                                                                        String
+  is_active                                                                            Boolean
+  is_archived                                                                          Boolean
+  created_at                                                                           DateTime                        @db.Timestamptz(6)
+  modified_at                                                                          DateTime                        @db.Timestamptz(6)
+  created_by                                                                           String                          @db.Uuid
+  modified_by                                                                          String                          @db.Uuid
+  table_announcements_table_announcements_created_byTotable_users                      table_announcements[]           @relation("table_announcements_created_byTotable_users")
+  table_announcements_table_announcements_modified_byTotable_users                     table_announcements[]           @relation("table_announcements_modified_byTotable_users")
+  table_calendar_table_calendar_created_byTotable_users                                table_calendar[]                @relation("table_calendar_created_byTotable_users")
+  table_calendar_table_calendar_modified_byTotable_users                               table_calendar[]                @relation("table_calendar_modified_byTotable_users")
+  table_knowledge_articles_table_knowledge_articles_created_byTotable_users            table_knowledge_articles[]      @relation("table_knowledge_articles_created_byTotable_users")
+  table_knowledge_articles_table_knowledge_articles_modified_byTotable_users           table_knowledge_articles[]      @relation("table_knowledge_articles_modified_byTotable_users")
+  table_point_of_contacts_table_point_of_contacts_created_byTotable_users              table_point_of_contacts[]       @relation("table_point_of_contacts_created_byTotable_users")
+  table_point_of_contacts_table_point_of_contacts_modified_byTotable_users             table_point_of_contacts[]       @relation("table_point_of_contacts_modified_byTotable_users")
+  table_point_of_contacts_table_point_of_contacts_user_idTotable_users                 table_point_of_contacts[]       @relation("table_point_of_contacts_user_idTotable_users")
+  table_policy_memos_guidelines_table_policy_memos_guidelines_created_byTotable_users  table_policy_memos_guidelines[] @relation("table_policy_memos_guidelines_created_byTotable_users")
+  table_policy_memos_guidelines_table_policy_memos_guidelines_modified_byTotable_users table_policy_memos_guidelines[] @relation("table_policy_memos_guidelines_modified_byTotable_users")
+  table_question_and_answers_table_question_and_answers_created_byTotable_users        table_question_and_answers[]    @relation("table_question_and_answers_created_byTotable_users")
+  table_question_and_answers_table_question_and_answers_modified_byTotable_users       table_question_and_answers[]    @relation("table_question_and_answers_modified_byTotable_users")
+  table_quick_links_table_quick_links_created_byTotable_users                          table_quick_links[]             @relation("table_quick_links_created_byTotable_users")
+  table_quick_links_table_quick_links_modified_byTotable_users                         table_quick_links[]             @relation("table_quick_links_modified_byTotable_users")
+  table_users_table_users_created_byTotable_users                                      table_users                     @relation("table_users_created_byTotable_users", fields: [created_by], references: [id], onUpdate: NoAction, map: "users_table_created_by_fkey")
+  other_table_users_table_users_created_byTotable_users                                table_users[]                   @relation("table_users_created_byTotable_users")
+  table_users_table_users_modified_byTotable_users                                     table_users                     @relation("table_users_modified_byTotable_users", fields: [modified_by], references: [id], onUpdate: NoAction, map: "users_table_modified_by_fkey")
+  other_table_users_table_users_modified_byTotable_users                               table_users[]                   @relation("table_users_modified_byTotable_users")
+
+  @@schema("schema_users")
+}

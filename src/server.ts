@@ -6,10 +6,14 @@ const PORT = Number(process.env.PORT ?? 5000);
 
 async function startServer() {
   try {
+
     await prisma.$connect();
+    console.log('PostgreSQL connected successfully')
+
+    const dbData = await prisma.$queryRaw`SELECT current_database() current_schema()`;
+    console.log(`Database details: ${dbData}`)
 
     app.listen(PORT, () => {
-      console.log('PostgreSQL connected successfully')
       console.log(`AX Backend running on port ${PORT}`);
     });
     

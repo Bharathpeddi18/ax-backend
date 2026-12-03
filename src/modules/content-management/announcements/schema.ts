@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const schemaAnnouncement = z.object({
+export const schemaAnnouncementCreate = z.object({
     title: z.string().trim().min(1).max(256),
     description: z.string().trim().min(1),
     expiry_date: z.coerce.date(),

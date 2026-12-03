@@ -10,8 +10,15 @@ async function startServer() {
     await prisma.$connect();
     console.log('PostgreSQL connected successfully')
 
-    const dbData = await prisma.$queryRaw`SELECT current_database() current_schema()`;
-    console.log(`Database details: ${dbData}`)
+    const dbData = await prisma.$queryRaw`
+        SELECT
+            current_database() AS database_name,
+            current_schema() AS schema_name,
+            current_user AS username,
+            NOW() AS server_time;
+    `
+    console.log(`Database details:`)
+    console.log(dbData)
 
     app.listen(PORT, () => {
       console.log(`AX Backend running on port ${PORT}`);

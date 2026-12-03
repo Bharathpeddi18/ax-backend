@@ -9,3 +9,7 @@ export interface I_Announcement {
     modified_by: string
     modified_at: Date
 }
+
+export type I_Announcement_Create = Omit<I_Announcement, 'id'>
+
+export type I_Announcement_Update = Omit<I_Announcement, 'id' | 'created_by' | 'created_at'>

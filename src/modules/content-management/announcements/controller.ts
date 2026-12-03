@@ -11,8 +11,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
         if (validatedData.error) {
             res.status(400).json({
                 success: false,
-                message: "Invalid Announcement data",
-                errors: validatedData.error.issues,
+                message: `Invalid Announcement data: ${validatedData.error.issues}`,
             })
             return
         }
@@ -28,7 +27,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
     catch(error: any) {
         res.status(500).json({
             success: false,
-            message: "Failed to create Announcement",
+            message: `Failed to create Announcement: ${error}`,
         })
     }
 };
@@ -41,8 +40,7 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
         if(validatedData.error){
             res.status(400).json({
                 success: false,
-                message: 'Invalid Announcement data',
-                error: validatedData.error.issues
+                message: `Invalid Announcement data: ${validatedData.error.issues}`,
             })
             return
         }
@@ -59,7 +57,7 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
     catch(error:any){
         res.status(500).json({
             success: false,
-            message: 'Failed to update Announcement',
+            message: `Failed to update Announcement: ${error}`
         })
     }
 }
@@ -87,7 +85,7 @@ export const deleteAnnouncement = async (req: Request, res: Response) => {
     catch(error:any){
         res.status(500).json({
             success: false,
-            message: 'Failed to delete Announcement',
+            message: `Failed to delete Announcement: ${error}`
         })
     }
 }
@@ -114,7 +112,7 @@ export const getAnnouncement = async (req: Request, res: Response) => {
     catch(error: any) {
         res.status(500).json({
             success: false,
-            message: "Failed to retrieve Announcement",
+            message: `Failed to retrieve Announcement: ${error}`
         })
     }
 };
@@ -133,7 +131,7 @@ export const getAllAnnouncements = async (req: Request, res: Response) => {
     catch(error: any){
         res.status(500).json({
             success: false,
-            message: "Failed to retrieve Announcements",
+            message: `Failed to retrieve Announcements: ${error}`
         })
     }
 }

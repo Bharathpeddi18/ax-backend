@@ -1,27 +1,38 @@
-import * as announcementRepository from "./repository.ts";
-import type { I_Announcement } from "./types.ts";
+import prisma from "../../../config/prisma.ts";
+import type { I_Announcement, I_Announcement_Create, I_Announcement_Update } from "./types.ts";
 
 // region create
-export const createAnnouncement = async (data: Omit<I_Announcement, 'id'>) => {
-    return announcementRepository.createAnnouncement(data)
+export const createAnnouncement = async (data: I_Announcement_Create) => {
+    return await prisma.table_announcements.create({data})
 }
 
 // region update
-export const updateAnnouncement = async (announcementId: number, data: Omit<I_Announcement, 'id' | 'created_by' | 'created_at'>) => {
-    return announcementRepository.updateAnnouncement(announcementId, data)
+export const updateAnnouncement = async (announcementId: number, data: I_Announcement_Update) => {
+    return await prisma.table_announcements.update({
+        data,
+        where: {id: announcementId}
+    })
 }
 
 // region delete
 export const deleteAnnouncement = async (announcementId: number) => {
-    return announcementRepository.deleteAnnouncement(announcementId)
+    return await prisma.table_announcements.delete({
+        where: {id: announcementId}
+    })
 }
 
 // region getOne
-export const getAnnouncement = async (announcementId: number) => {
-    return announcementRepository.getAnnouncement(announcementId);
+export const getAnnouncement = async (announcementId: number): Promise<I_Announcement | null> => {
+    return await prisma.table_announcements.findUnique({
+        where: { id: announcementId }
+    })
 };
 
 // region getAll
-export const getAllAnnouncements = async () => {
-    return announcementRepository.getAllAnnouncements();
+export const getAllAnnouncements = async (): Promise<I_Announcement[] | null> => {
+    return await prisma.table_announcements.findMany({
+        orderBy: {
+            modified_at: 'desc'
+        }
+    });
 };

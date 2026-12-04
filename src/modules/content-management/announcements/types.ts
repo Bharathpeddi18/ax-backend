@@ -1,5 +1,5 @@
 export interface I_Announcement {
-    id: number
+    id: string
     title: string
     description: string
     expiry_date: Date
@@ -10,6 +10,4 @@ export interface I_Announcement {
     modified_at: Date
 }
 
-export type I_Announcement_Create = Omit<I_Announcement, 'id'>
-
-export type I_Announcement_Update = Omit<I_Announcement, 'id' | 'created_by' | 'created_at'>
+export type T_Announcement_CRUD = Omit<I_Announcement, 'id' | 'created_at' | 'modified_at' | 'created_by' | 'modified_by'>

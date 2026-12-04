@@ -1,14 +1,14 @@
 import { Request, Response } from "express";
 import * as announcementService from "./service.ts";
-import { schemaAnnouncementCreate, schemaAnnouncementUpdate } from "./schema.ts";
+import { schemaAnnouncement } from "./schema.ts";
 
 
 // region create
 export const createAnnouncement = async (req: Request, res: Response) => {
     try {
-        const validatedData = schemaAnnouncementCreate.safeParse(req.body)
+        const validatedData = schemaAnnouncement.safeParse(req.body)
 
-        if (validatedData.error) {
+        if (!validatedData.success) {
             res.status(400).json({
                 success: false,
                 message: `Invalid Announcement data: ${validatedData.error.issues}`,
@@ -23,6 +23,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
             message: "Announcement created successfully",
             data: announcement,
         })
+        return
     }
     catch(error: any) {
         res.status(500).json({
@@ -35,9 +36,9 @@ export const createAnnouncement = async (req: Request, res: Response) => {
 // region update
 export const updateAnnouncement = async (req: Request, res: Response) => {
     try{
-        const validatedData = schemaAnnouncementUpdate.safeParse(req.body)
+        const validatedData = schemaAnnouncement.safeParse(req.body)
 
-        if(validatedData.error){
+        if(!validatedData.success){
             res.status(400).json({
                 success: false,
                 message: `Invalid Announcement data: ${validatedData.error.issues}`,
@@ -45,14 +46,14 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
             return
         }
 
-        const announcement = await announcementService.updateAnnouncement(Number(req.params.id),validatedData.data)
+        const announcement = await announcementService.updateAnnouncement(String(req.params.id),validatedData.data)
 
         res.status(201).json({
             success: true,
             message: "Announcement updated successfully",
             data: announcement,
         })
-
+        return
     }
     catch(error:any){
         res.status(500).json({
@@ -65,7 +66,7 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
 // region dalete
 export const deleteAnnouncement = async (req: Request, res: Response) => {
     try{
-        const announcement = await announcementService.deleteAnnouncement(Number(req.params.id))
+        const announcement = await announcementService.deleteAnnouncement(String(req.params.id))
 
         if (!announcement) {
             res.status(404).json({
@@ -80,6 +81,7 @@ export const deleteAnnouncement = async (req: Request, res: Response) => {
             message: "Announcement deleted successfully",
             data: announcement,
         })
+        return
 
     }
     catch(error:any){
@@ -93,7 +95,7 @@ export const deleteAnnouncement = async (req: Request, res: Response) => {
 // region getOne
 export const getAnnouncement = async (req: Request, res: Response) => {
     try {
-        const announcement = await announcementService.getAnnouncement(Number(req.params.id))
+        const announcement = await announcementService.getAnnouncement(String(req.params.id))
 
         if (!announcement) {
             res.status(404).json({
@@ -108,6 +110,7 @@ export const getAnnouncement = async (req: Request, res: Response) => {
             message: "Announcement retrieved successfully",
             data: announcement,
         })
+        return
     }
     catch(error: any) {
         res.status(500).json({
@@ -127,6 +130,7 @@ export const getAllAnnouncements = async (req: Request, res: Response) => {
             message: "Announcements retrieved successfully",
             data: announcements,
         })
+        return
     }
     catch(error: any){
         res.status(500).json({

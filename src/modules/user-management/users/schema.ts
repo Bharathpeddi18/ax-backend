@@ -1,0 +1,26 @@
+import z from 'zod'
+
+export const schemaUserCreate = z.object({
+    first_name: z.string().trim().min(1).max(255),
+    last_name: z.string().trim().min(1).max(255).optional(),
+    gender: z.string().trim().min(1).max(20),
+    email: z.string().trim().min(1).max(255).optional(),
+    mobile_number: z.string().trim().regex(/^\+[1-9]\d{1,14}$/),
+    photo_url: z.url().optional(),
+    password: z.string().min(8).max(128),
+    is_archived: z.boolean(),
+    is_active: z.boolean()
+});
+
+export const schemaUserUpdate = z.object({
+    id: z.string().trim().min(1).max(255),
+    first_name: z.string().trim().min(1).max(255),
+    last_name: z.string().trim().min(1).max(255).optional(),
+    gender: z.string().trim().min(1).max(20),
+    email: z.string().trim().min(1).max(255).optional(),
+    mobile_number: z.string().trim().regex(/^\+[1-9]\d{1,14}$/),
+    photo_url: z.url().optional(),
+    password: z.string().min(8).max(128).optional(),
+    is_archived: z.boolean(),
+    is_active: z.boolean()
+});

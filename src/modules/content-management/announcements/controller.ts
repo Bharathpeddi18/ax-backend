@@ -11,7 +11,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
         if (!validatedData.success) {
             res.status(400).json({
                 success: false,
-                message: `Invalid Announcement data: ${validatedData.error.issues}`,
+                message: `Invalid Announcement data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
             })
             return
         }
@@ -41,7 +41,7 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
         if(!validatedData.success){
             res.status(400).json({
                 success: false,
-                message: `Invalid Announcement data: ${validatedData.error.issues}`,
+                message: `Invalid Announcement data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
             })
             return
         }

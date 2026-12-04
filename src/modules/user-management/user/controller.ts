@@ -10,7 +10,7 @@ export const createUser = async (req: Request, res: Response) => {
         if(!validatedData.success){
             res.status(400).json({
                 success: false,
-                message: `Invalid User data:: ${validatedData.error?.issues}`
+                message: `Invalid User data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
             })
             return
         }
@@ -48,7 +48,7 @@ export const updateUser = async (req: Request, res: Response) => {
         if(!validatedData.success){
             res.status(400).json({
                 success: false,
-                message: `Invalid User data:: ${validatedData.error?.issues}`
+                message: `Invalid User data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
             })
             return
         }

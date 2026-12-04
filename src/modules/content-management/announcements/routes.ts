@@ -1,12 +1,12 @@
 import { Router } from "express";
 import * as announcementController from "./controller.ts";
 
-const router = Router()
+const routerAnnouncement = Router()
 
-router.post(`/`, announcementController.createAnnouncement)
-router.put(`/:id`, announcementController.updateAnnouncement)
-router.delete('/:id', announcementController.deleteAnnouncement)
-router.get('/', announcementController.getAllAnnouncements)
-router.get(`/:id`, announcementController.getAnnouncement)
+routerAnnouncement.post(`/`, announcementController.createAnnouncement)
+routerAnnouncement.put(`/:id`, announcementController.updateAnnouncement)
+routerAnnouncement.delete('/:id', announcementController.deleteAnnouncement)
+routerAnnouncement.get('/', announcementController.getAllAnnouncements)
+routerAnnouncement.get(`/:id`, announcementController.getAnnouncement)
 
-export default router
+export default routerAnnouncement

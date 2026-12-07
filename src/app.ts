@@ -3,12 +3,15 @@ import cors from "cors"
 import routerUser from "./modules/user-management/user/routes.ts"
 import routerAuth from "./auth/routes.ts"
 import routerContentManagement from "./modules/content-management/routes.ts"
-import { authenticate } from "./auth/middleware.ts"
+import { authenticate } from "./middlewares/authenticate.ts"
 import cookieParser from "cookie-parser"
 
 const app = express()
 
-app.use( cors({ origin: process.env.FRONTEND_URL, }))
+app.use( cors({ 
+    origin: process.env.FRONTEND_URL,
+    credentials: true
+}))
 app.use(express.json({ limit: '100mb' }))
 app.use(cookieParser());
 

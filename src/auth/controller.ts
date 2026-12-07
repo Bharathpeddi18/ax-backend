@@ -28,7 +28,7 @@ export const userLogin = async (req: Request, res: Response) => {
         res.cookie('token_access', tokenAccess, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 15 * 60 * 1000,
             path: '/api'
         })
@@ -36,7 +36,7 @@ export const userLogin = async (req: Request, res: Response) => {
         res.cookie('token_refresh', tokenRefresh, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 7 * 24 * 60 * 60 * 1000,
             path: '/api/auth'
         })
@@ -66,14 +66,14 @@ export const userLogOut = async (req: Request, res: Response) => {
         res.clearCookie('token_access', {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             path: '/api'
         })
         
         res.clearCookie('token_refresh', {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             path: '/api/auth'
         })
 
@@ -113,7 +113,7 @@ export const regenerateTokenAccess = async (req: Request, res: Response) => {
         res.cookie("token_access", regeneratedTokenAccess, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 15 * 60 * 1000,
             path: "/api"
         });

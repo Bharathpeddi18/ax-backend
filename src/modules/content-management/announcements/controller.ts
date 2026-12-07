@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
 import * as announcementService from "./service.ts";
-import { schemaAnnouncement } from "./schema.ts";
+import { schemaAnnouncementCreate, schemaAnnouncementUpdate } from "./schema.ts";
 
 
 // region create
 export const createAnnouncement = async (req: Request, res: Response) => {
     try {
-        const validatedData = schemaAnnouncement.safeParse(req.body)
+        const validatedData = schemaAnnouncementCreate.safeParse(req.body)
 
         if (!validatedData.success) {
             return res.status(400).json({
@@ -34,7 +34,7 @@ export const createAnnouncement = async (req: Request, res: Response) => {
 // region update
 export const updateAnnouncement = async (req: Request, res: Response) => {
     try{
-        const validatedData = schemaAnnouncement.safeParse(req.body)
+        const validatedData = schemaAnnouncementUpdate.safeParse(req.body)
 
         if(!validatedData.success){
             return res.status(400).json({

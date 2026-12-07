@@ -10,4 +10,5 @@ export interface I_Announcement {
     modified_at: Date
 }
 
-export type T_Announcement_CRUD = Omit<I_Announcement, 'id' | 'created_at' | 'modified_at' | 'created_by' | 'modified_by'>
+export type T_Announcement_Create = Omit<I_Announcement, 'id'>
+export type T_Announcement_Update = Omit<I_Announcement, 'id' | 'created_at' | 'created_by'>

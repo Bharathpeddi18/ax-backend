@@ -1,21 +1,13 @@
 import prisma from "../../../config/prisma.ts";
-import type { I_Announcement, T_Announcement_CRUD } from "./types.ts";
+import type { I_Announcement, T_Announcement_Update, T_Announcement_Create } from "./types.ts";
 
 // region create
-export const createAnnouncement = async (data: T_Announcement_CRUD) => {
-    const objectArray = {
-        ...data,
-        created_at: new Date(),
-        created_by: '00000000-0000-4000-8000-000000000001',
-        modified_at: new Date(),
-        modified_by: '00000000-0000-4000-8000-000000000001',
-    }
-
-    return await prisma.table_announcements.create({ data: objectArray })
+export const createAnnouncement = async (data: T_Announcement_Create) => {
+    return await prisma.table_announcements.create({ data })
 }
 
 // region update
-export const updateAnnouncement = async (announcementId: string, data: T_Announcement_CRUD) => {
+export const updateAnnouncement = async (announcementId: string, data: T_Announcement_Update) => {
 
 
     return await prisma.table_announcements.update({

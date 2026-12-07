@@ -8,32 +8,38 @@ export const createUser = async (req: Request, res: Response) => {
         const validatedData = schemaUserCreate.safeParse(req.body?.userData)
 
         if(!validatedData.success){
-            res.status(400).json({
+
+            const errors = validatedData.error.issues.map(issue => (
+                {
+                    "field": issue.path.join('.'),
+                    "message":  issue.message
+                }
+            ))
+
+            return res.status(400).json({
                 success: false,
-                message: `Invalid User data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
+                message: 'Invalid User data',
+                errors
             })
-            return
         }
 
         if(!req.body.currentUserId){
-            res.status(400).json({
+            return res.status(400).json({
                 success: false,
                 message: `Invalid Current User data: ${req.body.currentUserId}`
             })
-            return
         }
 
         const user = await userService.createUser(validatedData.data, req.body.currentUserId)
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: 'User created successfully',
             data: user
         })
-        return
     }
     catch(error: any){
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: `Failed to create User: ${error}`,
         })
@@ -46,32 +52,29 @@ export const updateUser = async (req: Request, res: Response) => {
         const validatedData = schemaUserUpdate.safeParse(req.body?.userData)
 
         if(!validatedData.success){
-            res.status(400).json({
+            return res.status(400).json({
                 success: false,
                 message: `Invalid User data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
             })
-            return
         }
 
         if(!req.body.currentUserId){
-            res.status(400).json({
+            return res.status(400).json({
                 success: false,
                 message: `Invalid Current User data: ${req.body.currentUserId}`
             })
-            return
         }
 
         const user = await userService.updateUser(validatedData.data, String(req.params.id), req.body.currentUserId)
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: 'User updated successfully',
             data: user
         })
-        return
     }
     catch(error: any){
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: `Failed to updare User: ${error}`,
         })
@@ -84,22 +87,20 @@ export const archiveUser = async (req: Request, res: Response) => {
         const user = await userService.archiveUser(String(req.params.id),req.body?.currentUserId)
 
         if (!user) {
-            res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "User not found",
             })
-            return
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "User archived successfully",
             data: user,
         })
-        return
     }
     catch(error: any) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: `Failed to archive User: ${error}`
         })
@@ -112,22 +113,20 @@ export const getUser = async (req: Request, res: Response) => {
         const user = await userService.getUser(String(req.params.id))
 
         if (!user) {
-            res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "User not found",
             })
-            return
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "User retrieved successfully",
             data: user,
         })
-        return
     }
     catch(error: any) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: `Failed to retrieve User: ${error}`
         })
@@ -139,15 +138,14 @@ export const getAllUsers = async (req: Request, res: Response) => {
     try {
         const users = await userService.getAllUsers()
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Users retrieved successfully",
             data: users,
         })
-        return
     }
     catch(error: any){
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: `Failed to retrieve Users: ${error}`
         })

@@ -6,6 +6,6 @@ const routerAuth = Router()
 
 routerAuth.post('/login', rateLimiterUserLogin, loginController.userLogin)
 routerAuth.get('/logout', loginController.userLogOut)
-routerAuth.get('/token-access', loginController.regenerateTokenAccess)
+routerAuth.post('/token-access-regenerate', loginController.regenerateTokenAccess)
 
 export default routerAuth

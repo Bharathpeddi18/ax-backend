@@ -5,16 +5,16 @@ import * as authService from './service.ts'
 
 export const userLogin = async (req: Request, res: Response) => {
     try{
-        const validatedData = schemaLogin.safeParse(req.body)
+        const validatedSchema = schemaLogin.safeParse(req.body)
 
-        if(!validatedData.success){
+        if(!validatedSchema.success){
             return res.status(400).json({
                 success: false,
-                message: `Invalid Login Data: ${validatedData.error.issues.map(error =>`${error.path}: ${error.message}`).join(',')}`,
+                message: `Invalid Login Data: ${validatedSchema.error.issues.map(error =>`${error.path}: ${error.message}`).join(',')}`,
             })
         }
 
-        const user = await authService.userLogin(validatedData.data)
+        const user = await authService.userLogin(validatedSchema.data)
 
         if(!user){
             return res.status(400).json({

@@ -5,11 +5,11 @@ import * as userService from "./service.ts"
 // region create
 export const createUser = async (req: Request, res: Response) => {
     try{
-        const validatedData = schemaUserCreate.safeParse(req.body?.userData)
+        const validatedSchema = schemaUserCreate.safeParse(req.body?.userData)
 
-        if(!validatedData.success){
+        if(!validatedSchema.success){
 
-            const errors = validatedData.error.issues.map(issue => (
+            const errors = validatedSchema.error.issues.map(issue => (
                 {
                     "field": issue.path.join('.'),
                     "message":  issue.message
@@ -30,7 +30,7 @@ export const createUser = async (req: Request, res: Response) => {
             })
         }
 
-        const user = await userService.createUser(validatedData.data, req.body.currentUserId)
+        const user = await userService.createUser(validatedSchema.data, req.body.currentUserId)
 
         return res.status(201).json({
             success: true,
@@ -49,12 +49,12 @@ export const createUser = async (req: Request, res: Response) => {
 // region update
 export const updateUser = async (req: Request, res: Response) => {
     try{
-        const validatedData = schemaUserUpdate.safeParse(req.body?.userData)
+        const validatedSchema = schemaUserUpdate.safeParse(req.body?.userData)
 
-        if(!validatedData.success){
+        if(!validatedSchema.success){
             return res.status(400).json({
                 success: false,
-                message: `Invalid User data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
+                message: `Invalid User data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
             })
         }
 
@@ -65,7 +65,7 @@ export const updateUser = async (req: Request, res: Response) => {
             })
         }
 
-        const user = await userService.updateUser(validatedData.data, String(req.params.id), req.body.currentUserId)
+        const user = await userService.updateUser(validatedSchema.data, String(req.params.id), req.body.currentUserId)
 
         return res.status(200).json({
             success: true,

@@ -6,16 +6,16 @@ import { schemaAnnouncementCreate, schemaAnnouncementUpdate } from "./schema.ts"
 // region create
 export const createAnnouncement = async (req: Request, res: Response) => {
     try {
-        const validatedData = schemaAnnouncementCreate.safeParse(req.body)
+        const validatedSchema = schemaAnnouncementCreate.safeParse(req.body)
 
-        if (!validatedData.success) {
+        if (!validatedSchema.success) {
             return res.status(400).json({
                 success: false,
-                message: `Invalid Announcement data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
+                message: `Invalid Announcement data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
             })
         }
 
-        const announcement = await announcementService.createAnnouncement(validatedData.data)
+        const announcement = await announcementService.createAnnouncement(validatedSchema.data)
 
         return res.status(201).json({
             success: true,
@@ -34,16 +34,16 @@ export const createAnnouncement = async (req: Request, res: Response) => {
 // region update
 export const updateAnnouncement = async (req: Request, res: Response) => {
     try{
-        const validatedData = schemaAnnouncementUpdate.safeParse(req.body)
+        const validatedSchema = schemaAnnouncementUpdate.safeParse(req.body)
 
-        if(!validatedData.success){
+        if(!validatedSchema.success){
             return res.status(400).json({
                 success: false,
-                message: `Invalid Announcement data: ${validatedData.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
+                message: `Invalid Announcement data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
             })
         }
 
-        const announcement = await announcementService.updateAnnouncement(String(req.params.id),validatedData.data)
+        const announcement = await announcementService.updateAnnouncement(String(req.params.id),validatedSchema.data)
 
         return res.status(201).json({
             success: true,

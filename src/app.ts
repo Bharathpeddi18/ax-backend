@@ -5,6 +5,7 @@ import routerAuth from "./auth/routes.ts"
 import routerContentManagement from "./modules/content-management/routes.ts"
 import { authenticate } from "./middlewares/authenticate.ts"
 import cookieParser from "cookie-parser"
+import routerAI from "./services/ai/routes.ts"
 
 const app = express()
 
@@ -18,9 +19,12 @@ app.use(cookieParser());
 
 app.get("/", (_req: Request, res: Response) => { res.json({ success: true, message: "AX Backend REST API is running"})})
 
-app.use('/api/content-management',authenticate, routerContentManagement)
-app.use('/api/user',authenticate, routerUser)
 app.use('/api/auth', routerAuth)
+app.use('/api/user',authenticate, routerUser)
+app.use('/api/ai', routerAI)
+app.use('/api/content-management',authenticate, routerContentManagement)
+
+
 
 
 export default app;

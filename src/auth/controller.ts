@@ -1,11 +1,13 @@
 import { Request, Response } from "express"
-import { schemaLogin } from "./schema.ts"
+import { S_Login } from "./schema.ts"
 import * as authService from './service.ts'
+import * as userService from './../modules/user-management/user/service.ts'
+import { hashTokenRefresh } from "../helpers/token.ts"
 
-
-export const userLogin = async (req: Request, res: Response) => {
+// region cUserLogin
+export const cUserLogin = async (req: Request, res: Response) => {
     try{
-        const validatedSchema = schemaLogin.safeParse(req.body)
+        const validatedSchema = S_Login.safeParse(req.body)
 
         if(!validatedSchema.success){
             return res.status(400).json({
@@ -14,18 +16,17 @@ export const userLogin = async (req: Request, res: Response) => {
             })
         }
 
-        const user = await authService.userLogin(validatedSchema.data)
+        const resultSUserLogin = await authService.sUserLogin(validatedSchema.data)
 
-        if(!user){
-            return res.status(400).json({
-                success:false,
-                message: 'Invalid Credentials'
+        if(!resultSUserLogin.success){
+            return res.status(resultSUserLogin.status).json({
+                success: resultSUserLogin.success,
+                message: resultSUserLogin.message,
+                data: resultSUserLogin?.data
             })
         }
 
-        const {tokenAccess, tokenRefresh, user: userDetails} = user
-
-        res.cookie('token_access', tokenAccess, {
+        res.cookie('token_access', resultSUserLogin.tokenAccess, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
@@ -33,7 +34,7 @@ export const userLogin = async (req: Request, res: Response) => {
             path: '/api'
         })
 
-        res.cookie('token_refresh', tokenRefresh, {
+        res.cookie('token_refresh', resultSUserLogin.tokenRefresh, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
@@ -41,10 +42,10 @@ export const userLogin = async (req: Request, res: Response) => {
             path: '/api/auth'
         })
 
-        return res.status(200).json({
-            success: true,
-            message: 'Login Successful',
-            data: userDetails
+        return res.status(resultSUserLogin.status).json({
+            success: resultSUserLogin.success,
+            message: resultSUserLogin.message,
+            data: resultSUserLogin?.data
         })
     }
     catch(error: any){
@@ -55,14 +56,9 @@ export const userLogin = async (req: Request, res: Response) => {
     }
 }
 
-export const userLogOut = async (req: Request, res: Response) => {
+// region cUserLogout
+export const cUserLogOut = async (req: Request, res: Response) => {
     try{
-        const tokenRefreshCookie = req.cookies.token_refresh
-        
-        if(tokenRefreshCookie){
-            await authService.revokeTokenRefresh(tokenRefreshCookie)
-        }
-
         res.clearCookie('token_access', {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -77,20 +73,26 @@ export const userLogOut = async (req: Request, res: Response) => {
             path: '/api/auth'
         })
 
+        const tokenRefreshCookie = req.cookies?.token_refresh
+        if(tokenRefreshCookie){
+            await authService.sRevokeTokenRefresh(tokenRefreshCookie)
+        }
+
         return res.status(200).json({
             success: true,
             message: "Logout Successful"
         });
     }
     catch(error: any){
-        return res.status(401).json({
+        return res.status(500).json({
             success: false,
             message: 'Failed to Logout'
         });
     }
 }
 
-export const regenerateTokenAccess = async (req: Request, res: Response) => {
+// region cRegenerateTokenAccess
+export const cRegenerateTokenAccess = async (req: Request, res: Response) => {
     try {
         const token = req.cookies?.token_refresh;
 
@@ -101,16 +103,17 @@ export const regenerateTokenAccess = async (req: Request, res: Response) => {
             });
         }
 
-        const regeneratedTokenAccess = await authService.regenerateTokenAccess(token);
+        const resultSRegeneratedTokenAccess = await authService.sRegenerateTokenAccess(token);
 
-        if (!regeneratedTokenAccess) {
-            return res.status(401).json({
-                success: false,
-                message: 'Session expired. Please Login again'
+        if (!resultSRegeneratedTokenAccess.success) {
+            return res.status(resultSRegeneratedTokenAccess.status).json({
+                success: resultSRegeneratedTokenAccess.success,
+                message: resultSRegeneratedTokenAccess.message,
+                data: resultSRegeneratedTokenAccess?.data
             });
         }
 
-        res.cookie("token_access", regeneratedTokenAccess, {
+        res.cookie("token_access", resultSRegeneratedTokenAccess.data, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
@@ -118,9 +121,11 @@ export const regenerateTokenAccess = async (req: Request, res: Response) => {
             path: "/api"
         });
 
-        return res.status(200).json({
-            success: true,
-            message: "Access Token refreshed successfully"
+        return res.status(resultSRegeneratedTokenAccess.status).json({
+            success: resultSRegeneratedTokenAccess.success,
+            message: resultSRegeneratedTokenAccess.message,
+            // data: resultSRegeneratedTokenAccess?.data
+            // Dont expose ACCESS TOKEN to Client
         });
 
     } catch (error) {
@@ -130,3 +135,49 @@ export const regenerateTokenAccess = async (req: Request, res: Response) => {
         });
     }
 };
+
+// region cUserMe
+export const cUserMe = async (req: Request, res: Response) => {
+
+    const token = req.cookies?.token_refresh;
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            message: 'Refresh Token is missing. Please Login again'
+        });
+    }
+    const hashedTokenRefresh = hashTokenRefresh(token)
+
+    try{
+        const resultSGetUserIdByValidRefreshToken = await authService.sGetUserIdByValidRefreshToken(hashedTokenRefresh)
+
+        if(!resultSGetUserIdByValidRefreshToken.success){
+            return res.status(resultSGetUserIdByValidRefreshToken.status).json({
+                success: resultSGetUserIdByValidRefreshToken.success,
+                message: resultSGetUserIdByValidRefreshToken.message,
+                data: resultSGetUserIdByValidRefreshToken?.data
+            })
+        }
+
+        const resultSGetUser = await userService.sGetUser(resultSGetUserIdByValidRefreshToken.data!)
+
+        if(!resultSGetUser.success || resultSGetUser.data?.is_archived || !resultSGetUser.data?.is_active){
+            return res.status(422).json({
+                success: false,
+                message: 'No Valid User found'
+            })
+        }
+
+        return res.status(resultSGetUser.status).json({
+            success: resultSGetUser.success,
+            message: resultSGetUser.message,
+            data: resultSGetUser?.data
+        })
+    }
+    catch(error:any){
+        return res.status(401).json({
+            success: false,
+            message: 'Authentication Failed, Please Login again.'
+        })
+    }
+}

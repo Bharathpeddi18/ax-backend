@@ -1,12 +1,12 @@
-import { NextFunction, Request, Response } from "express"
-import { schemaAI } from "./schema.ts"
-import * as serviceAI from "./service.ts"
+import { Request, Response } from "express"
+import { S_AI } from "./schema.ts"
+import * as aiService from "./service.ts"
 
 
 
-export const controllerAI = async (req: Request, res: Response) => {
+export const cAI = async (req: Request, res: Response) => {
     try{
-        const validatedSchema = schemaAI.safeParse(req.body)
+        const validatedSchema = S_AI.safeParse(req.body)
 
         if(!validatedSchema.success){
             return res.status(400).json({
@@ -15,16 +15,16 @@ export const controllerAI = async (req: Request, res: Response) => {
             })
         }
 
-        const serviceResponse = await serviceAI.serviceAI(validatedSchema.data)
+        const resultSAI = await aiService.sAI(validatedSchema.data)
 
-        return res.status(201).json({
-            success: true,
-            message: 'AI responded successfully',
-            data: serviceResponse
+        return res.status(resultSAI.status).json({
+            success: resultSAI.success,
+            message: resultSAI.message,
+            data: resultSAI?.data
         })
     }
     catch(error:any){
-        return res.status(400).json({
+        return res.status(500).json({
             success: false,
             message: 'Failed to respond by AI'
         })

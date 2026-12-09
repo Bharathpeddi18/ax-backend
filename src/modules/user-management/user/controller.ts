@@ -1,44 +1,38 @@
 import { Request, Response } from "express";
-import { schemaUserCreate, schemaUserUpdate } from "./schema.ts"
+import { S_UserCreate, S_UserUpdate } from "./schema.ts"
 import * as userService from "./service.ts"
+import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
 
-// region create
-export const createUser = async (req: Request, res: Response) => {
-    try{
-        const validatedSchema = schemaUserCreate.safeParse(req.body?.userData)
+// region cCreateUser
+export const cCreateUser = async (req: Request, res: Response) => {
+    try {
+        const validatedSchema = S_UserCreate.safeParse(req.body)
 
-        if(!validatedSchema.success){
-
-            const errors = validatedSchema.error.issues.map(issue => (
-                {
-                    "field": issue.path.join('.'),
-                    "message":  issue.message
-                }
-            ))
-
+        if (!validatedSchema.success) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid User data',
-                errors
+                errors: validatedSchema.error.issues.map(issue => ({ "field": issue.path.join('.'), "message": issue.message }))
             })
         }
 
-        if(!req.body.currentUserId){
+        const currentUserId = getUserIdFromTokenAccess(req.cookies?.token_access)
+        if (!currentUserId) {
             return res.status(400).json({
                 success: false,
-                message: `Invalid Current User data: ${req.body.currentUserId}`
+                message: `Invalid Current User data: ${currentUserId}`
             })
         }
 
-        const user = await userService.createUser(validatedSchema.data, req.body.currentUserId)
+        const resultSCreateUser = await userService.sCreateUser(validatedSchema.data, currentUserId)
 
-        return res.status(201).json({
-            success: true,
-            message: 'User created successfully',
-            data: user
+        return res.status(resultSCreateUser.status).json({
+            success: resultSCreateUser.success,
+            message: resultSCreateUser.message,
+            data: resultSCreateUser?.data
         })
     }
-    catch(error: any){
+    catch (error: any) {
         return res.status(500).json({
             success: false,
             message: `Failed to create User: ${error}`,
@@ -46,60 +40,62 @@ export const createUser = async (req: Request, res: Response) => {
     }
 }
 
-// region update
-export const updateUser = async (req: Request, res: Response) => {
-    try{
-        const validatedSchema = schemaUserUpdate.safeParse(req.body?.userData)
+// region cUpdateUser
+export const cUpdateUser = async (req: Request, res: Response) => {    
+    try {
+        const validatedSchema = S_UserUpdate.safeParse(req.body)
 
-        if(!validatedSchema.success){
+        if (!validatedSchema.success) {
             return res.status(400).json({
                 success: false,
-                message: `Invalid User data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`
+                message: 'Invalid User data',
+                errors: validatedSchema.error.issues.map(issue => ({ "field": issue.path.join('.'), "message": issue.message }))
             })
         }
 
-        if(!req.body.currentUserId){
+        const currentUserId = getUserIdFromTokenAccess(req.cookies?.token_access)
+        if (!currentUserId) {
             return res.status(400).json({
                 success: false,
-                message: `Invalid Current User data: ${req.body.currentUserId}`
+                message: `Invalid Current User data: ${currentUserId}`
             })
         }
 
-        const user = await userService.updateUser(validatedSchema.data, String(req.params.id), req.body.currentUserId)
+        const resultSUpdateUser = await userService.sUpdateUser(validatedSchema.data, String(req.params.id), currentUserId)
 
-        return res.status(200).json({
-            success: true,
-            message: 'User updated successfully',
-            data: user
+        return res.status(resultSUpdateUser.status).json({
+            success: resultSUpdateUser.success,
+            message: resultSUpdateUser.message,
+            data: resultSUpdateUser?.data
         })
     }
-    catch(error: any){
+    catch (error: any) {
         return res.status(500).json({
             success: false,
-            message: `Failed to updare User: ${error}`,
+            message: `Failed to update User: ${error}`,
         })
     }
 }
 
-// region archive
-export const archiveUser = async (req: Request, res: Response) => {
+// region cArchiveUser
+export const cArchiveUser = async (req: Request, res: Response) => {
     try {
-        const user = await userService.archiveUser(String(req.params.id),req.body?.currentUserId)
-
-        if (!user) {
-            return res.status(404).json({
+        const currentUserId = getUserIdFromTokenAccess(req.cookies?.token_access)
+        if (!currentUserId) {
+            return res.status(400).json({
                 success: false,
-                message: "User not found",
+                message: `Invalid Current User data: ${currentUserId}`
             })
         }
 
-        return res.status(200).json({
-            success: true,
-            message: "User archived successfully",
-            data: user,
+        const resultSArchiveUser = await userService.sArchiveUser(String(req.params.id), currentUserId)
+        return res.status(resultSArchiveUser.status).json({
+            success: resultSArchiveUser.success,
+            message: resultSArchiveUser.message,
+            data: resultSArchiveUser?.data,
         })
     }
-    catch(error: any) {
+    catch (error: any) {
         return res.status(500).json({
             success: false,
             message: `Failed to archive User: ${error}`
@@ -107,25 +103,18 @@ export const archiveUser = async (req: Request, res: Response) => {
     }
 };
 
-// region getOne
-export const getUser = async (req: Request, res: Response) => {
+// region cGetUser
+export const cGetUser = async (req: Request, res: Response) => {
     try {
-        const user = await userService.getUser(String(req.params.id))
+        const resultSGetUser = await userService.sGetUser(String(req.params.id))
 
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found",
-            })
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "User retrieved successfully",
-            data: user,
+        return res.status(resultSGetUser.status).json({
+            success: resultSGetUser.success,
+            message: resultSGetUser.message,
+            data: resultSGetUser?.data,
         })
     }
-    catch(error: any) {
+    catch (error: any) {
         return res.status(500).json({
             success: false,
             message: `Failed to retrieve User: ${error}`
@@ -133,18 +122,18 @@ export const getUser = async (req: Request, res: Response) => {
     }
 };
 
-// region getAll
-export const getAllUsers = async (req: Request, res: Response) => {
+// region cGetUserAll
+export const cGetUserAll = async (req: Request, res: Response) => {
     try {
-        const users = await userService.getAllUsers()
+        const resultSGetUserAll = await userService.sGetUserAll()
 
-        return res.status(200).json({
-            success: true,
-            message: "Users retrieved successfully",
-            data: users,
+        return res.status(resultSGetUserAll.status).json({
+            success: resultSGetUserAll.success,
+            message: resultSGetUserAll.message,
+            data: resultSGetUserAll?.data,
         })
     }
-    catch(error: any){
+    catch (error: any) {
         return res.status(500).json({
             success: false,
             message: `Failed to retrieve Users: ${error}`

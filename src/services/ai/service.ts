@@ -2,17 +2,24 @@ import { GoogleGenAI } from '@google/genai'
 import 'dotenv/config'
 import prisma from '../../config/prisma.ts'
 
+
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
     vertexai: false
 })
 
-export const serviceAI = async (data: {question: string}) => {
+export const sAI = async (data: {question: string}) => {
     const announcements = await prisma.table_announcements.findMany({
         select: {
             title: true,
             description: true,
             expiry_date: true
+        },
+        where: {
+            is_archived: false,
+            expiry_date: {
+                gte: new Date()
+            }
         },
         orderBy: {
             created_at: "desc"
@@ -20,7 +27,7 @@ export const serviceAI = async (data: {question: string}) => {
         take: 10
     })
 
-    const response = await ai.models.generateContent({
+    const aiResponse = await ai.models.generateContent({
         model: 'gemini-3.5-flash-lite',
         config: {
             systemInstruction: `
@@ -46,5 +53,10 @@ export const serviceAI = async (data: {question: string}) => {
         `
     })
     
-    return response.text 
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully generated AI response',
+        data: aiResponse.text
+    }
 }

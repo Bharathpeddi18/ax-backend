@@ -3,46 +3,95 @@ import { I_Login } from "./types.ts";
 import { verifyPassword } from "../helpers/password.ts";
 import { generateTokenAccess, generateTokenRefresh, hashTokenRefresh } from "../helpers/token.ts"
 
-
-export const userLogin = async (data: I_Login) => {
-    const user = await prisma.table_users.findUnique({
+// region sUserLogin
+export const sUserLogin = async (data: I_Login) => {
+    const dbResponse = await prisma.table_users.findUnique({
         where: {
             mobile_number: data.mobile_number
         }
     })
 
-    if(!user || user.is_archived || !user.is_active){
-        return null
+    if (!dbResponse || dbResponse.is_archived || !dbResponse.is_active) {
+        return {
+            status: 422,
+            success: false,
+            message: 'No Valid user found'
+        }
     }
 
-    const password = await verifyPassword(user.password_hash, data.password)
+    const isPasswordValid = await verifyPassword(dbResponse.password_hash, data.password)
 
-    if(!password){
-        return null
+    if (!isPasswordValid) {
+        return {
+            status: 400,
+            success: false,
+            message: 'Password was incorrect'
+        }
     }
 
-    const tokenAccess = generateTokenAccess(user.id)
+    const tokenAccess = generateTokenAccess(dbResponse.id)
 
-    const tokenRefresh = await generateTokenRefresh()
+    const tokenRefresh = generateTokenRefresh()
 
-    const tokenRefreshHash = await hashTokenRefresh(tokenRefresh)
+    const tokenRefreshHash = hashTokenRefresh(tokenRefresh)
 
     const expiryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
 
-    await createRefreshToken( user.id, tokenRefreshHash, expiryDate )
+    await sCreateRefreshToken(dbResponse.id, tokenRefreshHash, expiryDate)
 
-    const {password_hash ,...userDetails} = user
+    const { password_hash, ...userDetails } = dbResponse
 
     return {
-        user: userDetails,
+        status: 200,
+        success: true,
+        message: 'Successfully logged in User',
+        data: userDetails,
         tokenAccess,
         tokenRefresh
     }
 }
 
-export const createRefreshToken = async ( userId: string, tokenHash: string, expiryDate: Date ) => {
-    
-    const tokenRefresh = await prisma.table_refresh_tokens.create({
+// region sGetUserIdByValidRefreshToken
+export const sGetUserIdByValidRefreshToken = async (hashedTokenRefresh: string) => {
+    const dbResponse = await prisma.table_refresh_tokens.findUnique({
+        where: {
+            token_hash: hashedTokenRefresh
+        },
+        select: {
+            user_id: true,
+            is_revoked: true,
+            expiry_date: true
+        }
+    })
+
+    if (!dbResponse) {
+        return {
+            status: 404,
+            success: false,
+            message: 'No Refresh token found.'
+        }
+    }
+
+    if (dbResponse.is_revoked || !dbResponse.user_id || dbResponse.expiry_date <= new Date()) {
+        return {
+            status: 422,
+            success: false,
+            message: 'Invalid Refresh token.',
+        }
+    }
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully retrieved Refresh Token',
+        data: dbResponse.user_id
+    }
+}
+
+// region sCreateRefreshToken
+export const sCreateRefreshToken = async (userId: string, tokenHash: string, expiryDate: Date) => {
+
+    const dbResponse = await prisma.table_refresh_tokens.create({
         data: {
             user_id: userId,
             token_hash: tokenHash,
@@ -54,14 +103,20 @@ export const createRefreshToken = async ( userId: string, tokenHash: string, exp
         }
     });
 
-    return tokenRefresh
+    return {
+        status: 201,
+        success: true,
+        message: 'Successfully created Refresh Token',
+        data: dbResponse
+    }
 };
 
-export const regenerateTokenAccess = async (token: string) => {
+// region sRegenerateTokenAccess
+export const sRegenerateTokenAccess = async (token: string) => {
 
-    const tokenHash = await hashTokenRefresh(token);
+    const tokenHash = hashTokenRefresh(token);
 
-    const refreshToken = await prisma.table_refresh_tokens.findUnique({
+    const dbResponse = await prisma.table_refresh_tokens.findUnique({
         where: {
             token_hash: tokenHash
         },
@@ -70,23 +125,37 @@ export const regenerateTokenAccess = async (token: string) => {
         }
     });
 
-    if (!refreshToken || refreshToken.is_revoked || refreshToken.expiry_date <= new Date()) {
-        return null;
+    if (!dbResponse || dbResponse.is_revoked || dbResponse.expiry_date <= new Date()) {
+        return {
+            status: 422,
+            success: false,
+            message: 'No Valid Refresh Token found. Please login again'
+        }
     }
 
-    if (!refreshToken.user.is_active || refreshToken.user.is_archived) {
-        return null;
+    if (!dbResponse.user.is_active || dbResponse.user.is_archived) {
+        return {
+            status: 422,
+            success: false,
+            message: 'No Valid User found for related Refresh Token. Please login again'
+        }
     }
 
-    const tokenAccess = generateTokenAccess(refreshToken.user_id);
-    
-    return tokenAccess
+    const tokenAccess = generateTokenAccess(dbResponse.user_id);
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully generated Access Token',
+        data: tokenAccess
+    }
 }
 
-export const revokeTokenRefresh = async (token: string) => {
+// region sRevokeTokenRefresh
+export const sRevokeTokenRefresh = async (token: string) => {
     const hashedTokenRefresh = hashTokenRefresh(token)
 
-    const dbData = await prisma.table_refresh_tokens.update({
+    await prisma.table_refresh_tokens.updateMany({
         where: {
             token_hash: hashedTokenRefresh,
         },
@@ -95,5 +164,11 @@ export const revokeTokenRefresh = async (token: string) => {
             revoked_at: new Date()
         }
     })
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully revoked refresh token.'
+    }
 
 }

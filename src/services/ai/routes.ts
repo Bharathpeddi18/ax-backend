@@ -1,8 +1,8 @@
 import { Router } from "express";
-import * as controllerAI from "./controller.ts";
+import {cAI} from "./controller.ts";
 
-const routerAI = Router()
+const rAI = Router()
 
-routerAI.post('/chat', controllerAI.controllerAI)
+rAI.post('/chat', cAI)
 
-export default routerAI
+export default rAI

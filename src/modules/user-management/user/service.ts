@@ -2,7 +2,8 @@ import prisma from "../../../config/prisma.ts";
 import { createPassword } from "../../../helpers/password.ts";
 import { T_UserCreate, T_UserUpdate } from "./types.ts";
 
-export const createUser = async (data: T_UserCreate, currentUserId: string) => {
+// region sCreateUser
+export const sCreateUser = async (data: T_UserCreate, currentUserId: string) => {
     const {password ,...userData} = data
 
     const passwordHash = await createPassword(password)
@@ -10,10 +11,11 @@ export const createUser = async (data: T_UserCreate, currentUserId: string) => {
     const dbObject = {
         ...userData,
         password_hash: passwordHash,
-        created_at: new Date(),
+
         created_by: currentUserId,
+        created_at: new Date(),
+        modified_by: currentUserId,
         modified_at: new Date(),
-        modified_by: currentUserId
     }
 
     const dbResponse = await prisma.table_users.create({
@@ -23,21 +25,32 @@ export const createUser = async (data: T_UserCreate, currentUserId: string) => {
         }
     })
 
-    return dbResponse
+    return {
+        status: 201,
+        success: true,
+        message: 'Successfully created User',
+        data: dbResponse
+    }
 }
 
-export const updateUser = async (data:T_UserUpdate, userId:string, currentUserId: string) => {
+// region sUpdateUser
+export const sUpdateUser = async (data:T_UserUpdate, userId:string, currentUserId: string) => {
     const {password ,...userData} = data
     
     if(userId!==currentUserId && password){
-        throw new Error("Password Can't be updated by another user")
+        return {
+            status: 403,
+            success: false,
+            message: "Password can't be updated by another user"
+        }
     }
 
     const dbObject = {
         ...userData,
         ...(password && {password_hash: await createPassword(password)}),
+
+        modified_by: currentUserId,
         modified_at: new Date(),
-        modified_by: currentUserId
     }
 
     const dbResponse = await prisma.table_users.update({
@@ -50,10 +63,24 @@ export const updateUser = async (data:T_UserUpdate, userId:string, currentUserId
         }
     })
 
-    return dbResponse
+    if(!dbResponse){
+        return {
+            status: 404,
+            success: false,
+            message: 'Failed to update User',
+        }
+    }
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully updated User',
+        data: dbResponse
+    }
 }
 
-export const archiveUser = async (userId:string, currentUserId: string) => {
+// region sArchiveUser
+export const sArchiveUser = async (userId:string, currentUserId: string) => {
 
     const dbObject = {
         is_archived: true,
@@ -74,10 +101,24 @@ export const archiveUser = async (userId:string, currentUserId: string) => {
         }
     })
 
-    return dbResponse
+    if(!dbResponse){
+        return {
+            status: 404,
+            success: false,
+            message: 'Failed to archive User',
+        }
+    }
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully archived User',
+        data: dbResponse
+    }
 }
 
-export const getUser = async (userId: string) => {
+// region sGetUser
+export const sGetUser = async (userId: string) => {
     const dbResponse = await prisma.table_users.findUnique({
         where: {
             id: userId
@@ -87,10 +128,24 @@ export const getUser = async (userId: string) => {
         }
     })
 
-    return dbResponse
+    if(!dbResponse){
+        return {
+            status: 404,
+            success: false,
+            message: 'Failed to retrieve User',
+        }
+    }
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully retrieved User',
+        data: dbResponse
+    }
 }
 
-export const getAllUsers = async () => {
+// region sGetUserAll
+export const sGetUserAll = async () => {
     const dbResponse = await prisma.table_users.findMany({
         orderBy:{
             modified_at: 'desc'
@@ -100,5 +155,10 @@ export const getAllUsers = async () => {
         }
     })
 
-    return dbResponse
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully retrieved Users',
+        data: dbResponse
+    }
 }

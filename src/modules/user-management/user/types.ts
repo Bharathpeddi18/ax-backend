@@ -17,8 +17,8 @@ export interface I_User{
     modified_by: string
 }
 
-export type T_UserCreate = {password: string} & Omit<I_User, 'id' | 'password_hash' | 'created_at' | 'modified_at' | 'created_by' | 'modified_by'>
+export type T_UserCreate = {password: string} & Omit<I_User, 'id' | 'password_hash' | 'created_at' | 'created_by' | 'modified_at' | 'modified_by'>
 
-export type T_UserUpdate = {password?: string|null} & Omit<T_UserCreate, 'password'>
+export type T_UserUpdate = {password?: string|null} & Omit<I_User, 'id' | 'password_hash' | 'created_at' | 'created_by' | 'modified_at' | 'modified_by'>
 
 export type T_UserResponse = Omit<I_User, 'password_hash'> 

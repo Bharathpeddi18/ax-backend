@@ -1,13 +1,13 @@
 import { Request, Response } from "express";
 import * as announcementService from "./service.ts";
-import { schemaAnnouncementCreate, schemaAnnouncementUpdate } from "./schema.ts";
+import { S_AnnouncementCreate, S_AnnouncementUpdate } from "./schema.ts";
+import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
 
 
-// region create
-export const createAnnouncement = async (req: Request, res: Response) => {
+// region cCreateAnnouncement
+export const cCreateAnnouncement = async (req: Request, res: Response) => {
     try {
-        const validatedSchema = schemaAnnouncementCreate.safeParse(req.body)
-
+        const validatedSchema = S_AnnouncementCreate.safeParse(req.body)
         if (!validatedSchema.success) {
             return res.status(400).json({
                 success: false,
@@ -15,12 +15,20 @@ export const createAnnouncement = async (req: Request, res: Response) => {
             })
         }
 
-        const announcement = await announcementService.createAnnouncement(validatedSchema.data)
+        const currentUserId = getUserIdFromTokenAccess(req.cookies?.token_access)
+        if (!currentUserId) {
+            return res.status(400).json({
+                success: false,
+                message: `Invalid Current User data: ${currentUserId}`
+            })
+        }
 
-        return res.status(201).json({
-            success: true,
-            message: "Announcement created successfully",
-            data: announcement,
+        const resultSCreateAnnouncement = await announcementService.sCreateAnnouncement(validatedSchema.data, currentUserId)
+
+        return res.status(resultSCreateAnnouncement.status).json({
+            success: resultSCreateAnnouncement.success,
+            message: resultSCreateAnnouncement.message,
+            data: resultSCreateAnnouncement?.data,
         })
     }
     catch(error: any) {
@@ -31,10 +39,10 @@ export const createAnnouncement = async (req: Request, res: Response) => {
     }
 };
 
-// region update
-export const updateAnnouncement = async (req: Request, res: Response) => {
+// region cUpdateAnnouncement
+export const cUpdateAnnouncement = async (req: Request, res: Response) => {
     try{
-        const validatedSchema = schemaAnnouncementUpdate.safeParse(req.body)
+        const validatedSchema = S_AnnouncementUpdate.safeParse(req.body)
 
         if(!validatedSchema.success){
             return res.status(400).json({
@@ -43,12 +51,20 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
             })
         }
 
-        const announcement = await announcementService.updateAnnouncement(String(req.params.id),validatedSchema.data)
+        const currentUserId = getUserIdFromTokenAccess(req.cookies?.token_access)
+        if (!currentUserId) {
+            return res.status(400).json({
+                success: false,
+                message: `Invalid Current User data: ${currentUserId}`
+            })
+        }
 
-        return res.status(201).json({
-            success: true,
-            message: "Announcement updated successfully",
-            data: announcement,
+        const resultSUpdateAnnouncement = await announcementService.sUpdateAnnouncement(String(req.params.id),validatedSchema.data, currentUserId)
+
+        return res.status(resultSUpdateAnnouncement.status).json({
+            success: resultSUpdateAnnouncement.success,
+            message: resultSUpdateAnnouncement.message,
+            data: resultSUpdateAnnouncement?.data
         })
     }
     catch(error:any){
@@ -59,23 +75,17 @@ export const updateAnnouncement = async (req: Request, res: Response) => {
     }
 }
 
-// region dalete
-export const deleteAnnouncement = async (req: Request, res: Response) => {
+// region cDeleteAnnouncement
+export const cDeleteAnnouncement = async (req: Request, res: Response) => {
     try{
-        const announcement = await announcementService.deleteAnnouncement(String(req.params.id))
+        const resultSDeleteAnnouncement = await announcementService.sDeleteAnnouncement(String(req.params.id))
 
-        if (!announcement) {
-            return res.status(404).json({
-                success: false,
-                message: "Announcement not found",
-            })
-        }
-
-        return res.status(201).json({
-            success: true,
-            message: "Announcement deleted successfully",
-            data: announcement,
+        return res.status(resultSDeleteAnnouncement.status).json({
+            success: resultSDeleteAnnouncement.success,
+            message: resultSDeleteAnnouncement.message,
+            data: resultSDeleteAnnouncement?.data
         })
+
     }
     catch(error:any){
         return res.status(500).json({
@@ -85,22 +95,15 @@ export const deleteAnnouncement = async (req: Request, res: Response) => {
     }
 }
 
-// region getOne
-export const getAnnouncement = async (req: Request, res: Response) => {
+// region cGetAnnouncement
+export const cGetAnnouncement = async (req: Request, res: Response) => {
     try {
-        const announcement = await announcementService.getAnnouncement(String(req.params.id))
+        const resultSGetAnnouncement = await announcementService.sGetAnnouncement(String(req.params.id))
 
-        if (!announcement) {
-            return res.status(404).json({
-                success: false,
-                message: "Announcement not found",
-            })
-        }
-
-        return res.status(200).json({
-            success: true,
-            message: "Announcement retrieved successfully",
-            data: announcement,
+        return res.status(resultSGetAnnouncement.status).json({
+            success: resultSGetAnnouncement.success,
+            message: resultSGetAnnouncement.message,
+            data: resultSGetAnnouncement?.data,
         })
     }
     catch(error: any) {
@@ -111,15 +114,15 @@ export const getAnnouncement = async (req: Request, res: Response) => {
     }
 };
 
-// region getAll
-export const getAllAnnouncements = async (req: Request, res: Response) => {
+// region cGetAnnouncementALL
+export const cGetAnnouncementAll = async (req: Request, res: Response) => {
     try {
-        const announcements = await announcementService.getAllAnnouncements()
+        const resultSGetAnnouncementAll = await announcementService.sGetAnnouncementAll()
 
         return res.status(200).json({
-            success: true,
-            message: "Announcements retrieved successfully",
-            data: announcements,
+            success: resultSGetAnnouncementAll.success,
+            message: resultSGetAnnouncementAll.message,
+            data: resultSGetAnnouncementAll?.data,
         })
     }
     catch(error: any){

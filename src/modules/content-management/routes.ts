@@ -1,8 +1,8 @@
 import { Router } from "express";
-import routerAnnouncement from "./announcements/routes.ts";
+import rAnnouncement from "./announcements/routes.ts";
 
-const routerContentManagement = Router()
+const rContentManagement = Router()
 
-routerContentManagement.use('/announcements', routerAnnouncement);
+rContentManagement.use('/announcements', rAnnouncement);
 
-export default routerContentManagement
+export default rContentManagement

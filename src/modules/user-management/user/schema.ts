@@ -1,6 +1,6 @@
 import z from 'zod'
 
-export const schemaUserCreate = z.object({
+export const S_UserCreate = z.object({
     first_name: z.string().trim().min(1).max(255),
     last_name: z.string().trim().min(1).max(255).optional(),
     gender: z.string().trim().min(1).max(20),
@@ -9,11 +9,10 @@ export const schemaUserCreate = z.object({
     photo_url: z.url().optional(),
     password: z.string().min(8).max(128),
     is_archived: z.boolean(),
-    is_active: z.boolean()
+    is_active: z.boolean(),
 });
 
-export const schemaUserUpdate = z.object({
-    id: z.string().trim().min(1).max(255),
+export const S_UserUpdate = z.object({
     first_name: z.string().trim().min(1).max(255),
     last_name: z.string().trim().min(1).max(255).optional(),
     gender: z.string().trim().min(1).max(20),
@@ -22,5 +21,5 @@ export const schemaUserUpdate = z.object({
     photo_url: z.url().optional(),
     password: z.string().min(8).max(128).optional(),
     is_archived: z.boolean(),
-    is_active: z.boolean()
+    is_active: z.boolean(),
 });

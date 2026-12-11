@@ -1,7 +1,7 @@
-import prisma from "../config/prisma.ts";
+import prisma from "../../config/prisma.ts";
 import { I_Login } from "./types.ts";
-import { verifyPassword } from "../helpers/password.ts";
-import { generateTokenAccess, generateTokenRefresh, hashTokenRefresh } from "../helpers/token.ts"
+import { verifyPassword } from "../../helpers/password.ts";
+import { generateTokenAccess, generateTokenRefresh, hashTokenRefresh } from "../../helpers/token.ts"
 
 // region sUserLogin
 export const sUserLogin = async (data: I_Login) => {

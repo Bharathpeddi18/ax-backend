@@ -1,6 +1,6 @@
 import { Router } from "express";
 import * as authController from './controller.ts'
-import { rateLimiterUserLogin } from "../middlewares/ratelimiter.ts";
+import { rateLimiterUserLogin } from "../../middlewares/ratelimiter.ts";
 
 const rAuth = Router()
 

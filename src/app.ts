@@ -1,15 +1,15 @@
 import express, { Request, Response } from "express"
 import cors from "cors"
 import rUser from "./modules/user-management/user/routes.ts"
-import rAuth from "./auth/routes.ts"
+import rAuth from "./modules/auth/routes.ts"
 import rContentManagement from "./modules/content-management/routes.ts"
 import { authenticate } from "./middlewares/authenticate.ts"
 import cookieParser from "cookie-parser"
-import rAI from "./services/ai/routes.ts"
+import rAI from "./modules/ai/routes.ts"
 
 const app = express()
 
-app.use( cors({ 
+app.use(cors({
     origin: [
         process.env.FRONTEND_URL!,
         "https://localhost",    // Android Capacitor
@@ -21,18 +21,18 @@ app.use(express.json({ limit: '100mb' }))
 app.use(cookieParser());
 
 
-app.get("/", (_: Request, res: Response) => { res.json({ status:200, success: true, message: "AX Backend REST API is running"})})
+app.get("/", (_: Request, res: Response) => { res.json({ status: 200, success: true, message: "AX Backend REST API is running" }) })
 
 
 app.use('/api/auth', rAuth)
 
 
-app.use('/api/user',authenticate, rUser)
+app.use('/api/user', authenticate, rUser)
 
 
-app.use('/api/content-management',authenticate, rContentManagement)
+app.use('/api/content-management', authenticate, rContentManagement)
 
 
-app.use('/api/ai',authenticate, rAI)
+app.use('/api/ai', authenticate, rAI)
 
 export default app;

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import app from "./app.ts";
 import prisma from "./config/prisma.ts";
+import { connectRedis } from "./config/redis.ts";
 
 const PORT = Number(process.env.PORT ?? 5000);
 
@@ -19,6 +20,10 @@ async function startServer() {
     `
     console.log(`Database details:`)
     console.log(dbData)
+
+    connectRedis().catch((error) => {
+      console.error("Redis connection failed:", error.message);
+    });
 
     app.listen(PORT, () => {
       console.log(`AX Backend running on port ${PORT}`);

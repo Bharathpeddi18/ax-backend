@@ -11,10 +11,10 @@ const app = express()
 
 app.use( cors({ 
     origin: [
-            "http://localhost:5173",
-            process.env.FRONTEND_URL || "",
-            "https://localhost"
-        ],
+        process.env.FRONTEND_URL!,
+        "https://localhost",    // Android Capacitor
+        "capacitor://localhost" // iOS Capacitor
+    ],
     credentials: true
 }))
 app.use(express.json({ limit: '100mb' }))

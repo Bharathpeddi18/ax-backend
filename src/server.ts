@@ -2,6 +2,7 @@ import "dotenv/config";
 import app from "./app.ts";
 import prisma from "./config/prisma.ts";
 import { connectRedis } from "./config/redis.ts";
+import { connectBlobStorage } from "./config/azure-blob.ts";
 
 const PORT = Number(process.env.PORT ?? 5000);
 
@@ -23,6 +24,10 @@ async function startServer() {
 
     connectRedis().catch((error) => {
       console.error("Redis connection failed:", error.message);
+    });
+
+    connectBlobStorage().catch(() => {
+      console.error("Blob Storage connection failed");
     });
 
     app.listen(PORT, () => {

@@ -5,3 +5,16 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
     restart: unless-stopped
+  
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: ax-azurite
+    ports:
+      - "127.0.0.1:10000:10000"
+    volumes:
+      - azurite-data:/data
+    command: azurite-blob --blobHost 0.0.0.0 --location /data
+    restart: unless-stopped
+
+volumes:
+  azurite-data:

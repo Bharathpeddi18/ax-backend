@@ -8,5 +8,7 @@ rAnnouncement.put(`/:id`, announcementController.cUpdateAnnouncement)
 rAnnouncement.delete('/:id', announcementController.cDeleteAnnouncement)
 rAnnouncement.get('/:id', announcementController.cGetAnnouncement)
 rAnnouncement.get(`/`, announcementController.cGetAnnouncementAll)
+rAnnouncement.get('/file/:blobName', announcementController.cDownloadAnnouncementFile)
+rAnnouncement.delete('/file/:blobName', announcementController.cDeleteAnnouncementFile)
 
 export default rAnnouncement

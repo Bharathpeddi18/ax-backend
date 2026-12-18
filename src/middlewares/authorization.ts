@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express"
 import prisma from "../config/prisma.ts"
+import { PermissionCode } from "../contants/permissions.ts"
 
-export const authorization = (...allowedPermissions: string[]) => {
+export const authorization = (permission: PermissionCode) => {
 
     return async ( req: Request, res: Response, next: NextFunction ) => {
 
@@ -15,15 +16,17 @@ export const authorization = (...allowedPermissions: string[]) => {
                 })
             }
 
-            const permission = await prisma.table_users.findFirst({
+            const user = await prisma.table_users.findFirst({
                 where: {
                     id: userId,
                     is_active: true,
                     is_archived: false,
                     group: {
-                        permission: {
-                            code: {
-                                in: allowedPermissions
+                        group_permissions: {
+                            some: {
+                                permission: {
+                                    code: permission
+                                }
                             }
                         }
                     }
@@ -33,7 +36,7 @@ export const authorization = (...allowedPermissions: string[]) => {
                 }
             })
 
-            if (!permission) {
+            if (!user) {
                 return res.status(403).json({
                     success: false,
                     message: "Access denied"

@@ -26,6 +26,33 @@ CREATE TABLE "schema_users"."table_users" (
 );
 
 -- CreateTable
+CREATE TABLE "schema_users"."table_permissions" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "title" VARCHAR(100) NOT NULL,
+    "code" VARCHAR(100) NOT NULL,
+
+    CONSTRAINT "table_permissions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "schema_users"."table_groups" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "title" VARCHAR(100) NOT NULL,
+    "code" VARCHAR(50) NOT NULL,
+    "description" TEXT,
+
+    CONSTRAINT "table_groups_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "schema_users"."table_mapping_group_permissions" (
+    "group_id" UUID NOT NULL,
+    "permission_id" UUID NOT NULL,
+
+    CONSTRAINT "table_mapping_group_permissions_pkey" PRIMARY KEY ("group_id","permission_id")
+);
+
+-- CreateTable
 CREATE TABLE "schema_users"."table_refresh_tokens" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "user_id" UUID NOT NULL,
@@ -37,26 +64,6 @@ CREATE TABLE "schema_users"."table_refresh_tokens" (
     "revoked_at" TIMESTAMPTZ(6),
 
     CONSTRAINT "table_refresh_tokens_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "schema_users"."table_permissions" (
-    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "title" VARCHAR(100) NOT NULL,
-    "code" VARCHAR(50) NOT NULL,
-
-    CONSTRAINT "table_permissions_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "schema_users"."table_groups" (
-    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "title" VARCHAR(100) NOT NULL,
-    "code" VARCHAR(50) NOT NULL,
-    "description" TEXT,
-    "permission_id" UUID NOT NULL,
-
-    CONSTRAINT "table_groups_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -84,15 +91,6 @@ CREATE UNIQUE INDEX "users_table_mobile_key" ON "schema_users"."table_users"("mo
 CREATE INDEX "table_users_group_id_idx" ON "schema_users"."table_users"("group_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "table_refresh_tokens_token_hash_key" ON "schema_users"."table_refresh_tokens"("token_hash");
-
--- CreateIndex
-CREATE INDEX "table_refresh_tokens_user_id_idx" ON "schema_users"."table_refresh_tokens"("user_id");
-
--- CreateIndex
-CREATE INDEX "table_refresh_tokens_expiry_date_idx" ON "schema_users"."table_refresh_tokens"("expiry_date");
-
--- CreateIndex
 CREATE UNIQUE INDEX "table_permissions_title_key" ON "schema_users"."table_permissions"("title");
 
 -- CreateIndex
@@ -104,6 +102,18 @@ CREATE UNIQUE INDEX "table_groups_title_key" ON "schema_users"."table_groups"("t
 -- CreateIndex
 CREATE UNIQUE INDEX "table_groups_code_key" ON "schema_users"."table_groups"("code");
 
+-- CreateIndex
+CREATE INDEX "table_mapping_group_permissions_permission_id_idx" ON "schema_users"."table_mapping_group_permissions"("permission_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "table_refresh_tokens_token_hash_key" ON "schema_users"."table_refresh_tokens"("token_hash");
+
+-- CreateIndex
+CREATE INDEX "table_refresh_tokens_user_id_idx" ON "schema_users"."table_refresh_tokens"("user_id");
+
+-- CreateIndex
+CREATE INDEX "table_refresh_tokens_expiry_date_idx" ON "schema_users"."table_refresh_tokens"("expiry_date");
+
 -- AddForeignKey
 ALTER TABLE "schema_users"."table_users" ADD CONSTRAINT "users_table_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "schema_users"."table_users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 
@@ -114,10 +124,13 @@ ALTER TABLE "schema_users"."table_users" ADD CONSTRAINT "users_table_modified_by
 ALTER TABLE "schema_users"."table_users" ADD CONSTRAINT "table_users_group_id_fkey" FOREIGN KEY ("group_id") REFERENCES "schema_users"."table_groups"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE "schema_users"."table_refresh_tokens" ADD CONSTRAINT "table_refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "schema_users"."table_users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "schema_users"."table_mapping_group_permissions" ADD CONSTRAINT "table_mapping_group_permissions_group_id_fkey" FOREIGN KEY ("group_id") REFERENCES "schema_users"."table_groups"("id") ON DELETE CASCADE ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE "schema_users"."table_groups" ADD CONSTRAINT "table_groups_permission_id_fkey" FOREIGN KEY ("permission_id") REFERENCES "schema_users"."table_permissions"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+ALTER TABLE "schema_users"."table_mapping_group_permissions" ADD CONSTRAINT "table_mapping_group_permissions_permission_id_fkey" FOREIGN KEY ("permission_id") REFERENCES "schema_users"."table_permissions"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "schema_users"."table_refresh_tokens" ADD CONSTRAINT "table_refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "schema_users"."table_users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "schema_content_management"."table_announcements" ADD CONSTRAINT "table_announcements_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "schema_users"."table_users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION;

@@ -111,7 +111,27 @@ export const sGetAnnouncement = async (announcementId: string) => {
     console.log("Announcement: Redis Cache MISS")
 
     const dbResponse = await prisma.table_announcements.findUnique({
-        where: { id: announcementId }
+        where: {
+            id: announcementId
+        },
+        include: {
+            creator: {
+                select: {
+                    id: true,
+                    first_name: true,
+                    last_name: true,
+                    photo_url: true,
+                }
+            },
+            modifier: {
+                select: {
+                    id: true,
+                    first_name: true,
+                    last_name: true,
+                    photo_url: true,
+                }
+            }
+        }
     })
 
     if (!dbResponse) {
@@ -153,6 +173,24 @@ export const sGetAnnouncementAll = async () => {
     const dbResponse = await prisma.table_announcements.findMany({
         orderBy: {
             modified_at: 'desc'
+        },
+        include: {
+            creator: {
+                select: {
+                    id: true,
+                    first_name: true,
+                    last_name: true,
+                    photo_url: true,
+                }
+            },
+            modifier: {
+                select: {
+                    id: true,
+                    first_name: true,
+                    last_name: true,
+                    photo_url: true,
+                }
+            }
         }
     });
 

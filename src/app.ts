@@ -3,9 +3,9 @@ import cors from "cors"
 import rUser from "./modules/user-management/user/routes.ts"
 import rAuth from "./modules/auth/routes.ts"
 import rContentManagement from "./modules/content-management/routes.ts"
-import { authenticate } from "./middlewares/authenticate.ts"
 import cookieParser from "cookie-parser"
 import rAI from "./modules/ai/routes.ts"
+import { authentication } from "./middlewares/authentication.ts"
 
 const app = express()
 
@@ -27,12 +27,12 @@ app.get("/", (_: Request, res: Response) => { res.json({ status: 200, success: t
 app.use('/api/auth', rAuth)
 
 
-app.use('/api/user', authenticate, rUser)
+app.use('/api/user', authentication, rUser)
 
 
-app.use('/api/content-management', authenticate, rContentManagement)
+app.use('/api/content-management', authentication, rContentManagement)
 
 
-app.use('/api/ai', authenticate, rAI)
+app.use('/api/ai', authentication, rAI)
 
 export default app;

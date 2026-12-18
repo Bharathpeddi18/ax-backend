@@ -3,7 +3,7 @@ import { createPassword } from "../../../helpers/password.ts";
 import { T_UserCreate, T_UserUpdate } from "./types.ts";
 
 // region sCreateUser
-export const sCreateUser = async (data: T_UserCreate, currentUserId: string) => {
+    export const sCreateUser = async (data: T_UserCreate, currentUserId: string) => {
     const {password ,...userData} = data
 
     const passwordHash = await createPassword(password)
@@ -123,9 +123,30 @@ export const sGetUser = async (userId: string) => {
         where: {
             id: userId
         },
-        omit: {
-            password_hash: true
-        }
+        select: {
+            id: true,
+            first_name: true,
+            last_name: true,
+            gender: true,
+            email: true,
+            mobile_number: true,
+            photo_url: true,
+            is_active: true,
+            is_archived: true,
+
+            group: {
+                select: {
+                    title: true,
+                    code: true,
+                    permission: {
+                        select: {
+                            title: true,
+                            code: true
+                        }
+                    }
+                }
+            }
+        },
     })
 
     if(!dbResponse){

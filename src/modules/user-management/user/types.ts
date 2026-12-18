@@ -15,10 +15,11 @@ export interface I_User{
     modified_at: Date
     created_by: string
     modified_by: string
+    group_id: string,
 }
 
 export type T_UserCreate = {password: string} & Omit<I_User, 'id' | 'password_hash' | 'created_at' | 'created_by' | 'modified_at' | 'modified_by'>
 
 export type T_UserUpdate = {password?: string|null} & Omit<I_User, 'id' | 'password_hash' | 'created_at' | 'created_by' | 'modified_at' | 'modified_by'>
 
-export type T_UserResponse = Omit<I_User, 'password_hash'> 
+export type T_UserResponse = Omit<I_User, 'password_hash'>

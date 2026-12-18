@@ -10,6 +10,7 @@ export const S_UserCreate = z.object({
     password: z.string().min(8).max(128),
     is_archived: z.boolean(),
     is_active: z.boolean(),
+    group_id: z.string().uuid(),
 });
 
 export const S_UserUpdate = z.object({
@@ -22,4 +23,5 @@ export const S_UserUpdate = z.object({
     password: z.string().min(8).max(128).optional(),
     is_archived: z.boolean(),
     is_active: z.boolean(),
+    group_id: z.string().uuid(),
 });

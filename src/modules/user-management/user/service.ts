@@ -136,12 +136,16 @@ export const sGetUser = async (userId: string) => {
 
             group: {
                 select: {
+                    id: true,
                     title: true,
                     code: true,
-                    permission: {
+                    group_permissions: {
                         select: {
-                            title: true,
-                            code: true
+                            permission: {
+                                select: {
+                                    code: true
+                                }
+                            }
                         }
                     }
                 }
@@ -157,11 +161,20 @@ export const sGetUser = async (userId: string) => {
         }
     }
 
+    const { group, ...user } = dbResponse
+    const { group_permissions, ...groupDetails } = group
+
     return {
         status: 200,
         success: true,
         message: 'Successfully retrieved User',
-        data: dbResponse
+        data: {
+            ...user,
+            group: groupDetails,
+            permissions: group_permissions.map(
+                item => item.permission.code
+            )
+        }
     }
 }
 

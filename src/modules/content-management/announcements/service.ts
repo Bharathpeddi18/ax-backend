@@ -1,14 +1,14 @@
 import prisma from "../../../config/prisma.ts";
-import { CACHE_KEYS } from "../../../contants/cache-keys-redis.ts";
+import { KEYS_CACHE } from "../../../contants/keys-cache-redis.ts";
 import { redisCacheDel, redisCacheGet, redisCacheSet } from "../../../services/cache-redis.ts";
-import type { T_Announcement_Update, T_Announcement_Create } from "./types.ts";
+import type { T_Announcements_Update, T_Announcements_Create } from "./types.ts";
 
-// region sCreateAnnouncement
-export const sCreateAnnouncement = async (announcementData: T_Announcement_Create, currentUserId: string) => {
+// region sCreateAnnouncements
+export const sCreateAnnouncements = async (announcementsData: T_Announcements_Create, currentUserId: string) => {
 
     const dbResponse = await prisma.table_announcements.create({ 
         data: {
-            ...announcementData,
+            ...announcementsData,
             created_by: currentUserId,
             created_at: new Date(),
             modified_by: currentUserId,
@@ -16,28 +16,28 @@ export const sCreateAnnouncement = async (announcementData: T_Announcement_Creat
         }
      })
 
-    const redisCacheInvalidation = await redisCacheDel(CACHE_KEYS.ANNOUNCEMENTS.ALL)
-    console.log(`Announcement Create: Redis Cache INVALIDATION: ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
+    const redisCacheInvalidation = await redisCacheDel(KEYS_CACHE.ANNOUNCEMENTS.ALL)
+    console.log(`Announcements Create: Redis Cache INVALIDATION: ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 201,
         success: true,
-        message: 'Successfully created Announcement',
+        message: 'Successfully created Announcements',
         data: dbResponse
     }
 }
 
-// region sUpdateAnnouncement
-export const sUpdateAnnouncement = async (announcementId: string, announcementData: T_Announcement_Update, currentUserId: string) => {
+// region sUpdateAnnouncements
+export const sUpdateAnnouncements = async (announcementsId: string, announcementsData: T_Announcements_Update, currentUserId: string) => {
 
     const dbResponse = await prisma.table_announcements.update({
         data: { 
-            ...announcementData,
+            ...announcementsData,
             modified_by: currentUserId,
             modified_at: new Date(),
         },
         where: {
-            id: announcementId
+            id: announcementsId
         }
     })
 
@@ -45,74 +45,74 @@ export const sUpdateAnnouncement = async (announcementId: string, announcementDa
         return {
             status: 404,
             success: false,
-            message: 'Failed to update Announcement',
+            message: 'Failed to update Announcements',
             data: dbResponse
         }
     }
 
     const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(CACHE_KEYS.ANNOUNCEMENTS.BY_ID(announcementId)),
-        redisCacheDel(CACHE_KEYS.ANNOUNCEMENTS.ALL)
+        redisCacheDel(KEYS_CACHE.ANNOUNCEMENTS.BY_ID(announcementsId)),
+        redisCacheDel(KEYS_CACHE.ANNOUNCEMENTS.ALL)
     ]).then(results => results.every(item => item=== true))
 
-    console.log(`Announcement Update: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
+    console.log(`Announcements Update: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 200,
         success: true,
-        message: 'Successfully updated Announcement',
+        message: 'Successfully updated Announcements',
         data: dbResponse
     }
 }
 
-// region sDeleteAnnouncement
-export const sDeleteAnnouncement = async (announcementId: string) => {
+// region sDeleteAnnouncements
+export const sDeleteAnnouncements = async (announcementsId: string) => {
 
     const dbResponse = await prisma.table_announcements.delete({
-        where: { id: announcementId }
+        where: { id: announcementsId }
     })
 
     if (!dbResponse) {
         return {
             status: 404,
             success: false,
-            message: 'Failed to delete Announcement',
+            message: 'Failed to delete Announcements',
         }
     }
 
     const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(CACHE_KEYS.ANNOUNCEMENTS.BY_ID(announcementId)),
-        redisCacheDel(CACHE_KEYS.ANNOUNCEMENTS.ALL)
+        redisCacheDel(KEYS_CACHE.ANNOUNCEMENTS.BY_ID(announcementsId)),
+        redisCacheDel(KEYS_CACHE.ANNOUNCEMENTS.ALL)
     ]).then(results => results.every(item => item=== true))
-    console.log(`Announcement Delete: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
+    console.log(`Announcements Delete: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 200,
         success: true,
-        message: 'Successfully deleted Announcement',
+        message: 'Successfully deleted Announcements',
         data: dbResponse
     }
 }
 
-// region sGetAnnouncement
-export const sGetAnnouncement = async (announcementId: string) => {
+// region sGetAnnouncements
+export const sGetAnnouncementsOne = async (announcementsId: string) => {
 
-    const cachedData = await redisCacheGet(CACHE_KEYS.ANNOUNCEMENTS.BY_ID(announcementId))
+    const cachedData = await redisCacheGet(KEYS_CACHE.ANNOUNCEMENTS.BY_ID(announcementsId))
     if(cachedData){
-        console.log("Announcement: Redis Cache HIT")
+        console.log("Announcements: Redis Cache HIT")
         return {
             status: 200,
             success: true,
-            message: 'Successfully retrieved Announcement',
+            message: 'Successfully retrieved Announcements',
             data: cachedData
         }
     }
     
-    console.log("Announcement: Redis Cache MISS")
+    console.log("Announcements: Redis Cache MISS")
 
     const dbResponse = await prisma.table_announcements.findUnique({
         where: {
-            id: announcementId
+            id: announcementsId
         },
         include: {
             creator: {
@@ -138,27 +138,27 @@ export const sGetAnnouncement = async (announcementId: string) => {
         return {
             status: 404,
             success: false,
-            message: 'Failed to retrieve Announcement',
+            message: 'Failed to retrieve Announcements',
         }
     }
 
-    const redisCacheStored = await redisCacheSet(CACHE_KEYS.ANNOUNCEMENTS.BY_ID(announcementId), dbResponse)
-    console.log(`Announcement: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
+    const redisCacheStored = await redisCacheSet(KEYS_CACHE.ANNOUNCEMENTS.BY_ID(announcementsId), dbResponse)
+    console.log(`Announcements: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
     
     return {
         status: 200,
         success: true,
-        message: 'Successfully retrieved Announcement',
+        message: 'Successfully retrieved Announcements',
         data: dbResponse
     }
 };
 
-// region sGetAnnouncementAll
-export const sGetAnnouncementAll = async () => {
-    const cachedData = await redisCacheGet(CACHE_KEYS.ANNOUNCEMENTS.ALL)
+// region sGetAnnouncementsAll
+export const sGetAnnouncementsAll = async () => {
+    const cachedData = await redisCacheGet(KEYS_CACHE.ANNOUNCEMENTS.ALL)
 
     if(cachedData){
-        console.log("Announcement: Redis Cache HIT")
+        console.log("Announcements: Redis Cache HIT")
         return {
             status: 200,
             success: true,
@@ -167,7 +167,7 @@ export const sGetAnnouncementAll = async () => {
         }
     }
 
-    console.log("Announcement: Redis Cache MISS")
+    console.log("Announcements: Redis Cache MISS")
 
 
     const dbResponse = await prisma.table_announcements.findMany({
@@ -194,8 +194,8 @@ export const sGetAnnouncementAll = async () => {
         }
     });
 
-    const redisCacheStored = await redisCacheSet(CACHE_KEYS.ANNOUNCEMENTS.ALL, dbResponse)
-    console.log(`Announcement ALL: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
+    const redisCacheStored = await redisCacheSet(KEYS_CACHE.ANNOUNCEMENTS.ALL, dbResponse)
+    console.log(`Announcements ALL: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 200,

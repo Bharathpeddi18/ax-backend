@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express"
 import prisma from "../config/prisma.ts"
-import { PermissionCode } from "../contants/permissions.ts"
+import { PermissionCode } from "../contants/keys-permissions.ts"
 
 export const authorization = (permission: PermissionCode) => {
 

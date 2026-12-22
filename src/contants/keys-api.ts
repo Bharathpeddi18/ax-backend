@@ -13,5 +13,8 @@ export const API_KEYS = {
         QUICK_LINKS: {
             TITLE: 'quick-links'
         },
+        POINTS_OF_CONTACT: {
+            TITLE: 'points-of-contact'
+        },
     },
 }

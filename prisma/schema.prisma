@@ -44,13 +44,16 @@ model table_users {
 
   created_question_and_answers  table_question_and_answers[] @relation("QuestionAndAnswersCreator")
   modified_question_and_answers table_question_and_answers[] @relation("QuestionAndAnswersModifier")
-  
+
   created_quick_links  table_quick_links[] @relation("QuickLinksCreator")
   modified_quick_links table_quick_links[] @relation("QuickLinksModifier")
 
   user_details_points_of_contact table_points_of_contact[] @relation("PointsOfContactUser")
-  created_points_of_contact  table_points_of_contact[] @relation("PointsOfContactCreator")
-  modified_points_of_contact table_points_of_contact[] @relation("PointsOfContactModifier")
+  created_points_of_contact      table_points_of_contact[] @relation("PointsOfContactCreator")
+  modified_points_of_contact     table_points_of_contact[] @relation("PointsOfContactModifier")
+
+  created_calendar  table_calendar[] @relation("CalendarCreator")
+  modified_calendar table_calendar[] @relation("CalendarModifier")
 
   refresh_tokens table_refresh_tokens[]
   group          table_groups           @relation(fields: [group_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -131,10 +134,10 @@ model table_announcements {
 }
 
 model table_knowledge_articles {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title       String   @db.VarChar(255)
-  description String   @db.Text
-  is_archived Boolean  @db.Boolean
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String  @db.VarChar(255)
+  description String  @db.Text
+  is_archived Boolean @db.Boolean
 
   created_at  DateTime @db.Timestamptz(6)
   modified_at DateTime @db.Timestamptz(6)
@@ -148,10 +151,10 @@ model table_knowledge_articles {
 }
 
 model table_question_and_answers {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  question    String   @db.VarChar(255)
-  answer      String   @db.Text
-  is_archived Boolean  @db.Boolean
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question    String  @db.VarChar(255)
+  answer      String  @db.Text
+  is_archived Boolean @db.Boolean
 
   created_at  DateTime @db.Timestamptz(6)
   modified_at DateTime @db.Timestamptz(6)
@@ -165,10 +168,10 @@ model table_question_and_answers {
 }
 
 model table_quick_links {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title       String   @db.VarChar(255)
-  url         String   @db.VarChar(255)
-  is_archived Boolean  @db.Boolean
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String  @db.VarChar(255)
+  url         String  @db.VarChar(255)
+  is_archived Boolean @db.Boolean
 
   created_at  DateTime @db.Timestamptz(6)
   modified_at DateTime @db.Timestamptz(6)
@@ -182,19 +185,61 @@ model table_quick_links {
 }
 
 model table_points_of_contact {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id     String   @db.Uuid
-  description String   @db.VarChar(255)
-  is_archived Boolean  @db.Boolean
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String  @db.Uuid
+  description String  @db.VarChar(255)
+  is_archived Boolean @db.Boolean
 
   created_at  DateTime @db.Timestamptz(6)
   modified_at DateTime @db.Timestamptz(6)
   created_by  String   @db.Uuid
   modified_by String   @db.Uuid
 
-  user table_users @relation("PointsOfContactUser",fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user     table_users @relation("PointsOfContactUser", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   creator  table_users @relation("PointsOfContactCreator", fields: [created_by], references: [id], onUpdate: NoAction)
   modifier table_users @relation("PointsOfContactModifier", fields: [modified_by], references: [id], onUpdate: NoAction)
+
+  @@schema("schema_content_management")
+}
+
+model table_calendar {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String   @db.VarChar(255)
+  description     String   @db.Text
+  type            String   @db.VarChar(50)
+  start_date      DateTime @db.Timestamptz(6)
+  end_date        DateTime @db.Timestamptz(6)
+  is_all_day      Boolean  @default(false)
+  location        String   @db.VarChar(255)
+  recurrence_rule String   @db.VarChar(1000)
+
+  created_at  DateTime @db.Timestamptz(6)
+  modified_at DateTime @db.Timestamptz(6)
+  created_by  String   @db.Uuid
+  modified_by String   @db.Uuid
+
+  creator  table_users @relation("CalendarCreator", fields: [created_by], references: [id], onUpdate: NoAction)
+  modifier table_users @relation("CalendarModifier", fields: [modified_by], references: [id], onUpdate: NoAction)
+
+  @@schema("schema_content_management")
+}
+
+model table_policy_memo_guidelines {
+  id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title String @db.VarChar(255)
+
+  type      String  @db.VarChar(20)
+  parent_id String? @db.Uuid
+
+  storage_key String? @db.VarChar(1000)
+
+  created_by  String    @db.Uuid
+  created_at  DateTime  @db.Timestamptz(6)
+  modified_by String?   @db.Uuid
+  modified_at DateTime? @db.Timestamptz(6)
+
+  parent   table_policy_memo_guidelines?  @relation("policy_memo_guidelines_tree", fields: [parent_id], references: [id], onDelete: Restrict)
+  children table_policy_memo_guidelines[] @relation("policy_memo_guidelines_tree")
 
   @@schema("schema_content_management")
 }

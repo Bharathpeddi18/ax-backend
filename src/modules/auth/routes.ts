@@ -1,12 +1,12 @@
 import { Router } from "express";
-import * as authController from './controller.ts'
 import { rateLimiterUserLogin } from "../../middlewares/ratelimiter.ts";
+import { cRegenerateTokenAccess, cUserLogin, cUserLogOut, cUserMe } from "./controller.ts";
 
 const rAuth = Router()
 
-rAuth.post('/login', rateLimiterUserLogin, authController.cUserLogin)
-rAuth.get('/me', authController.cUserMe)
-rAuth.get('/logout', authController.cUserLogOut)
-rAuth.post('/token-access-regenerate', authController.cRegenerateTokenAccess)
+rAuth.post('/login', rateLimiterUserLogin, cUserLogin)
+rAuth.get('/me', cUserMe)
+rAuth.get('/logout', cUserLogOut)
+rAuth.post('/token-access-regenerate', cRegenerateTokenAccess)
 
 export default rAuth

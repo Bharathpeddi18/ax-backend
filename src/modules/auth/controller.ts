@@ -1,8 +1,8 @@
 import { Request, Response } from "express"
 import { S_Login } from "./schema.ts"
-import * as authService from './service.ts'
-import * as userService from '../user-management/user/service.ts'
 import { generateTokenAccess, hashTokenRefresh } from "../../helpers/token.ts"
+import { sGetUserIdByValidRefreshToken, sRegenerateTokenAccess, sRevokeTokenRefresh, sUserLogin } from "./service.ts"
+import { sGetUser } from "../user-management/user/service.ts"
 
 // region cUserLogin
 export const cUserLogin = async (req: Request, res: Response) => {
@@ -16,7 +16,7 @@ export const cUserLogin = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSUserLogin = await authService.sUserLogin(validatedSchema.data)
+        const resultSUserLogin = await sUserLogin(validatedSchema.data)
 
         if (!resultSUserLogin.success) {
             return res.status(resultSUserLogin.status).json({
@@ -75,7 +75,7 @@ export const cUserLogOut = async (req: Request, res: Response) => {
 
         const tokenRefreshCookie = req.cookies?.token_refresh
         if (tokenRefreshCookie) {
-            await authService.sRevokeTokenRefresh(tokenRefreshCookie)
+            await sRevokeTokenRefresh(tokenRefreshCookie)
         }
 
         return res.status(200).json({
@@ -103,7 +103,7 @@ export const cRegenerateTokenAccess = async (req: Request, res: Response) => {
             });
         }
 
-        const resultSRegeneratedTokenAccess = await authService.sRegenerateTokenAccess(token);
+        const resultSRegeneratedTokenAccess = await sRegenerateTokenAccess(token);
 
         if (!resultSRegeneratedTokenAccess.success) {
             return res.status(resultSRegeneratedTokenAccess.status).json({
@@ -149,7 +149,7 @@ export const cUserMe = async (req: Request, res: Response) => {
     const hashedTokenRefresh = hashTokenRefresh(token)
 
     try {
-        const resultSGetUserIdByValidRefreshToken = await authService.sGetUserIdByValidRefreshToken(hashedTokenRefresh)
+        const resultSGetUserIdByValidRefreshToken = await sGetUserIdByValidRefreshToken(hashedTokenRefresh)
 
         if (!resultSGetUserIdByValidRefreshToken.success) {
             return res.status(resultSGetUserIdByValidRefreshToken.status).json({
@@ -159,7 +159,7 @@ export const cUserMe = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSGetUser = await userService.sGetUser(resultSGetUserIdByValidRefreshToken.data!)
+        const resultSGetUser = await sGetUser(resultSGetUserIdByValidRefreshToken.data!)
 
         if (!resultSGetUser.success || resultSGetUser.data?.is_archived || !resultSGetUser.data?.is_active) {
             return res.status(422).json({

@@ -1,7 +1,7 @@
-import { NextFunction, Request, Response } from "express";
-import * as questionAndAnswersService from "./service.ts";
+import { Request, Response } from "express";
 import { S_Question_And_Answers_Create, S_Question_And_Answers_Update } from "./schema.ts";
 import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
+import { sCreateQuestionAndAnswers, sUpdateQuestionAndAnswers, sDeleteQuestionAndAnswers, sGetQuestionAndAnswersOne, sGetQuestionAndAnswersAll } from "./service.ts";
 
 
 // region cCreateQuestionAndAnswers
@@ -23,7 +23,7 @@ export const cCreateQuestionAndAnswers = async (req: Request, res: Response) => 
             })
         }
 
-        const resultSCreateQuestionAndAnswers = await questionAndAnswersService.sCreateQuestionAndAnswers(validatedSchema.data, currentUserId)
+        const resultSCreateQuestionAndAnswers = await sCreateQuestionAndAnswers(validatedSchema.data, currentUserId)
 
         return res.status(resultSCreateQuestionAndAnswers.status).json({
             success: resultSCreateQuestionAndAnswers.success,
@@ -59,7 +59,7 @@ export const cUpdateQuestionAndAnswers = async (req: Request, res: Response) => 
             })
         }
 
-        const resultSUpdateQuestionAndAnswers = await questionAndAnswersService.sUpdateQuestionAndAnswers(String(req.params.id), validatedSchema.data, currentUserId)
+        const resultSUpdateQuestionAndAnswers = await sUpdateQuestionAndAnswers(String(req.params.id), validatedSchema.data, currentUserId)
 
         return res.status(resultSUpdateQuestionAndAnswers.status).json({
             success: resultSUpdateQuestionAndAnswers.success,
@@ -78,7 +78,7 @@ export const cUpdateQuestionAndAnswers = async (req: Request, res: Response) => 
 // region cDeleteQuestionAndAnswers
 export const cDeleteQuestionAndAnswers = async (req: Request, res: Response) => {
     try {
-        const resultSDeleteQuestionAndAnswers = await questionAndAnswersService.sDeleteQuestionAndAnswers(String(req.params.id))
+        const resultSDeleteQuestionAndAnswers = await sDeleteQuestionAndAnswers(String(req.params.id))
 
         return res.status(resultSDeleteQuestionAndAnswers.status).json({
             success: resultSDeleteQuestionAndAnswers.success,
@@ -98,7 +98,7 @@ export const cDeleteQuestionAndAnswers = async (req: Request, res: Response) => 
 // region cGetQuestionAndAnswersOne
 export const cGetQuestionAndAnswersOne = async (req: Request, res: Response) => {
     try {
-        const resultSGetQuestionAndAnswersOne = await questionAndAnswersService.sGetQuestionAndAnswersOne(String(req.params.id))
+        const resultSGetQuestionAndAnswersOne = await sGetQuestionAndAnswersOne(String(req.params.id))
 
         return res.status(resultSGetQuestionAndAnswersOne.status).json({
             success: resultSGetQuestionAndAnswersOne.success,
@@ -117,7 +117,7 @@ export const cGetQuestionAndAnswersOne = async (req: Request, res: Response) => 
 // region cGetQuestionAndAnswersAll
 export const cGetQuestionAndAnswersAll = async (req: Request, res: Response) => {
     try {
-        const resultSGetQuestionAndAnswersAll = await questionAndAnswersService.sGetQuestionAndAnswersAll()
+        const resultSGetQuestionAndAnswersAll = await sGetQuestionAndAnswersAll()
 
         return res.status(200).json({
             success: resultSGetQuestionAndAnswersAll.success,

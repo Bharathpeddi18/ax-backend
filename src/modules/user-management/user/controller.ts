@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { S_UserCreate, S_UserUpdate } from "./schema.ts"
-import * as userService from "./service.ts"
 import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
+import { sCreateUser, sUpdateUser, sArchiveUser, sGetUser, sGetUserAll } from "./service.ts";
 
 // region cCreateUser
 export const cCreateUser = async (req: Request, res: Response) => {
@@ -24,7 +24,7 @@ export const cCreateUser = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSCreateUser = await userService.sCreateUser(validatedSchema.data, currentUserId)
+        const resultSCreateUser = await sCreateUser(validatedSchema.data, currentUserId)
 
         return res.status(resultSCreateUser.status).json({
             success: resultSCreateUser.success,
@@ -61,7 +61,7 @@ export const cUpdateUser = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSUpdateUser = await userService.sUpdateUser(validatedSchema.data, String(req.params.id), currentUserId)
+        const resultSUpdateUser = await sUpdateUser(validatedSchema.data, String(req.params.id), currentUserId)
 
         return res.status(resultSUpdateUser.status).json({
             success: resultSUpdateUser.success,
@@ -88,7 +88,7 @@ export const cArchiveUser = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSArchiveUser = await userService.sArchiveUser(String(req.params.id), currentUserId)
+        const resultSArchiveUser = await sArchiveUser(String(req.params.id), currentUserId)
         return res.status(resultSArchiveUser.status).json({
             success: resultSArchiveUser.success,
             message: resultSArchiveUser.message,
@@ -106,7 +106,7 @@ export const cArchiveUser = async (req: Request, res: Response) => {
 // region cGetUser
 export const cGetUser = async (req: Request, res: Response) => {
     try {
-        const resultSGetUser = await userService.sGetUser(String(req.params.id))
+        const resultSGetUser = await sGetUser(String(req.params.id))
 
         return res.status(resultSGetUser.status).json({
             success: resultSGetUser.success,
@@ -125,7 +125,7 @@ export const cGetUser = async (req: Request, res: Response) => {
 // region cGetUserAll
 export const cGetUserAll = async (req: Request, res: Response) => {
     try {
-        const resultSGetUserAll = await userService.sGetUserAll()
+        const resultSGetUserAll = await sGetUserAll()
 
         return res.status(resultSGetUserAll.status).json({
             success: resultSGetUserAll.success,

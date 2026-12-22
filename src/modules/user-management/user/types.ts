@@ -4,6 +4,7 @@ export interface I_User{
     last_name?: string | null
     gender: string
     email?: string | null
+    designation: string
     mobile_number: string
     photo_url?: string | null
     password_hash: string

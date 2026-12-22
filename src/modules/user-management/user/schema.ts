@@ -11,6 +11,7 @@ export const S_UserCreate = z.object({
     is_archived: z.boolean(),
     is_active: z.boolean(),
     group_id: z.string().uuid(),
+    designation: z.string().trim().min(1).max(255),
 });
 
 export const S_UserUpdate = z.object({
@@ -24,4 +25,5 @@ export const S_UserUpdate = z.object({
     is_archived: z.boolean(),
     is_active: z.boolean(),
     group_id: z.string().uuid(),
+    designation: z.string().trim().min(1).max(255),
 });

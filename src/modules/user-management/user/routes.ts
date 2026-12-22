@@ -1,12 +1,12 @@
 import { Router } from "express";
-import * as userController from "./controller.ts";
+import { cCreateUser, cUpdateUser, cArchiveUser, cGetUser, cGetUserAll } from "./controller.ts";
 
 const rUser = Router()
 
-rUser.post('/', userController.cCreateUser)
-rUser.put('/:id', userController.cUpdateUser)
-rUser.delete('/:id', userController.cArchiveUser)
-rUser.get('/:id', userController.cGetUser)
-rUser.get('/', userController.cGetUserAll)
+rUser.post('/', cCreateUser)
+rUser.put('/:id', cUpdateUser)
+rUser.delete('/:id', cArchiveUser)
+rUser.get('/:id', cGetUser)
+rUser.get('/', cGetUserAll)
 
 export default rUser

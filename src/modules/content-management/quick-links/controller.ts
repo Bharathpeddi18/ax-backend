@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import * as quickLinksService from "./service.ts";
 import { S_Quick_Links_Create, S_Quick_Links_Update } from "./schema.ts";
 import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
+import { sCreateQuickLinks, sUpdateQuickLinks, sDeleteQuickLinks, sGetQuickLinksOne, sGetQuickLinksAll } from "./service.ts";
 
 
 // region cCreateQuickLinks
@@ -23,7 +23,7 @@ export const cCreateQuickLinks = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSCreateQuickLinks = await quickLinksService.sCreateQuickLinks(validatedSchema.data, currentUserId)
+        const resultSCreateQuickLinks = await sCreateQuickLinks(validatedSchema.data, currentUserId)
 
         return res.status(resultSCreateQuickLinks.status).json({
             success: resultSCreateQuickLinks.success,
@@ -59,7 +59,7 @@ export const cUpdateQuickLinks = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSUpdateQuickLinks = await quickLinksService.sUpdateQuickLinks(String(req.params.id), validatedSchema.data, currentUserId)
+        const resultSUpdateQuickLinks = await sUpdateQuickLinks(String(req.params.id), validatedSchema.data, currentUserId)
 
         return res.status(resultSUpdateQuickLinks.status).json({
             success: resultSUpdateQuickLinks.success,
@@ -78,7 +78,7 @@ export const cUpdateQuickLinks = async (req: Request, res: Response) => {
 // region cDeleteQuickLinks
 export const cDeleteQuickLinks = async (req: Request, res: Response) => {
     try {
-        const resultSDeleteQuickLinks = await quickLinksService.sDeleteQuickLinks(String(req.params.id))
+        const resultSDeleteQuickLinks = await sDeleteQuickLinks(String(req.params.id))
 
         return res.status(resultSDeleteQuickLinks.status).json({
             success: resultSDeleteQuickLinks.success,
@@ -98,7 +98,7 @@ export const cDeleteQuickLinks = async (req: Request, res: Response) => {
 // region cGetQuickLinksOne
 export const cGetQuickLinksOne = async (req: Request, res: Response) => {
     try {
-        const resultSGetQuickLinksOne = await quickLinksService.sGetQuickLinksOne(String(req.params.id))
+        const resultSGetQuickLinksOne = await sGetQuickLinksOne(String(req.params.id))
 
         return res.status(resultSGetQuickLinksOne.status).json({
             success: resultSGetQuickLinksOne.success,
@@ -117,7 +117,7 @@ export const cGetQuickLinksOne = async (req: Request, res: Response) => {
 // region cGetQuickLinksAll
 export const cGetQuickLinksAll = async (req: Request, res: Response) => {
     try {
-        const resultSGetQuickLinksAll = await quickLinksService.sGetQuickLinksAll()
+        const resultSGetQuickLinksAll = await sGetQuickLinksAll()
 
         return res.status(200).json({
             success: resultSGetQuickLinksAll.success,

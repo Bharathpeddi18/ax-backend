@@ -1,7 +1,7 @@
-import { NextFunction, Request, Response } from "express";
-import * as knowledgeArticlesService from "./service.ts";
+import { Request, Response } from "express";
 import { S_Knowledge_Articles_Create, S_Knowledge_Articles_Update } from "./schema.ts";
 import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
+import { sCreateKnowledgeArticles, sUpdateKnowledgeArticles, sDeleteKnowledgeArticles, sGetKnowledgeArticlesOne, sGetKnowledgeArticlesAll } from "./service.ts";
 
 
 // region cCreateKnowledgeArticles
@@ -23,7 +23,7 @@ export const cCreateKnowledgeArticles = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSCreateKnowledgeArticles = await knowledgeArticlesService.sCreateKnowledgeArticles(validatedSchema.data, currentUserId)
+        const resultSCreateKnowledgeArticles = await sCreateKnowledgeArticles(validatedSchema.data, currentUserId)
 
         return res.status(resultSCreateKnowledgeArticles.status).json({
             success: resultSCreateKnowledgeArticles.success,
@@ -59,7 +59,7 @@ export const cUpdateKnowledgeArticles = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSUpdateKnowledgeArticles = await knowledgeArticlesService.sUpdateKnowledgeArticles(String(req.params.id), validatedSchema.data, currentUserId)
+        const resultSUpdateKnowledgeArticles = await sUpdateKnowledgeArticles(String(req.params.id), validatedSchema.data, currentUserId)
 
         return res.status(resultSUpdateKnowledgeArticles.status).json({
             success: resultSUpdateKnowledgeArticles.success,
@@ -78,7 +78,7 @@ export const cUpdateKnowledgeArticles = async (req: Request, res: Response) => {
 // region cDeleteKnowledgeArticles
 export const cDeleteKnowledgeArticles = async (req: Request, res: Response) => {
     try {
-        const resultSDeleteKnowledgeArticles = await knowledgeArticlesService.sDeleteKnowledgeArticles(String(req.params.id))
+        const resultSDeleteKnowledgeArticles = await sDeleteKnowledgeArticles(String(req.params.id))
 
         return res.status(resultSDeleteKnowledgeArticles.status).json({
             success: resultSDeleteKnowledgeArticles.success,
@@ -98,7 +98,7 @@ export const cDeleteKnowledgeArticles = async (req: Request, res: Response) => {
 // region cGetKnowledgeArticlesOne
 export const cGetKnowledgeArticlesOne = async (req: Request, res: Response) => {
     try {
-        const resultSGetKnowledgeArticlesOne = await knowledgeArticlesService.sGetKnowledgeArticlesOne(String(req.params.id))
+        const resultSGetKnowledgeArticlesOne = await sGetKnowledgeArticlesOne(String(req.params.id))
 
         return res.status(resultSGetKnowledgeArticlesOne.status).json({
             success: resultSGetKnowledgeArticlesOne.success,
@@ -117,7 +117,7 @@ export const cGetKnowledgeArticlesOne = async (req: Request, res: Response) => {
 // region cGetKnowledgeArticlesALL
 export const cGetKnowledgeArticlesAll = async (req: Request, res: Response) => {
     try {
-        const resultSGetKnowledgeArticlesAll = await knowledgeArticlesService.sGetKnowledgeArticlesAll()
+        const resultSGetKnowledgeArticlesAll = await sGetKnowledgeArticlesAll()
 
         return res.status(200).json({
             success: resultSGetKnowledgeArticlesAll.success,

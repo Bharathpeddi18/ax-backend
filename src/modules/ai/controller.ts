@@ -1,6 +1,6 @@
 import { Request, Response } from "express"
 import { S_AI } from "./schema.ts"
-import * as aiService from "./service.ts"
+import { sAI } from "./service.ts"
 
 
 
@@ -15,7 +15,7 @@ export const cAI = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSAI = await aiService.sAI(validatedSchema.data)
+        const resultSAI = await sAI(validatedSchema.data)
 
         return res.status(resultSAI.status).json({
             success: resultSAI.success,

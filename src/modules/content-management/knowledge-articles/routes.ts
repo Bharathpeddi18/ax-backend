@@ -1,14 +1,14 @@
 import { Router } from "express";
-import * as knowledgeArticlesController from "./controller.ts";
 import { authorization } from "../../../middlewares/authorization.ts";
 import { KEYS_PERMISSIONS } from "../../../contants/keys-permissions.ts";
+import { cCreateKnowledgeArticles, cUpdateKnowledgeArticles, cDeleteKnowledgeArticles, cGetKnowledgeArticlesOne, cGetKnowledgeArticlesAll } from "./controller.ts";
 
 const rKnowledgeArticles = Router()
 
-rKnowledgeArticles.post(`/`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.CREATE), knowledgeArticlesController.cCreateKnowledgeArticles)
-rKnowledgeArticles.put(`/:id`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.UPDATE), knowledgeArticlesController.cUpdateKnowledgeArticles)
-rKnowledgeArticles.delete('/:id', authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.DELETE), knowledgeArticlesController.cDeleteKnowledgeArticles)
-rKnowledgeArticles.get('/:id', authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), knowledgeArticlesController.cGetKnowledgeArticlesOne)
-rKnowledgeArticles.get(`/`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), knowledgeArticlesController.cGetKnowledgeArticlesAll)
+rKnowledgeArticles.post(`/`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.CREATE), cCreateKnowledgeArticles)
+rKnowledgeArticles.put(`/:id`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.UPDATE), cUpdateKnowledgeArticles)
+rKnowledgeArticles.delete('/:id', authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.DELETE), cDeleteKnowledgeArticles)
+rKnowledgeArticles.get('/:id', authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), cGetKnowledgeArticlesOne)
+rKnowledgeArticles.get(`/`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), cGetKnowledgeArticlesAll)
 
 export default rKnowledgeArticles

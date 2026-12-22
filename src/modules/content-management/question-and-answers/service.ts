@@ -1,6 +1,4 @@
 import prisma from "../../../config/prisma.ts";
-import { KEYS_CACHE } from "../../../contants/keys-cache-redis.ts";
-import { redisCacheDel, redisCacheGet, redisCacheSet } from "../../../services/cache-redis.ts";
 import type { T_Question_And_Answers_Create, T_Question_And_Answers_Update } from "./types.ts";
 
 // region sCreateQuestionAndAnswers
@@ -15,9 +13,6 @@ export const sCreateQuestionAndAnswers = async (questionAndAnswersData: T_Questi
             modified_at: new Date(),
         }
     })
-
-    const redisCacheInvalidation = await redisCacheDel(KEYS_CACHE.QUESTION_AND_ANSWERS.ALL)
-    console.log(`Question And Answers Create: Redis Cache INVALIDATION: ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 201,
@@ -50,13 +45,6 @@ export const sUpdateQuestionAndAnswers = async (questionAndAnswersId: string, qu
         }
     }
 
-    const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(KEYS_CACHE.QUESTION_AND_ANSWERS.BY_ID(questionAndAnswersId)),
-        redisCacheDel(KEYS_CACHE.QUESTION_AND_ANSWERS.ALL)
-    ]).then(results => results.every(item => item === true))
-
-    console.log(`Question And Answers Update: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -80,13 +68,6 @@ export const sDeleteQuestionAndAnswers = async (questionAndAnswersId: string) =>
         }
     }
 
-    const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(KEYS_CACHE.QUESTION_AND_ANSWERS.BY_ID(questionAndAnswersId)),
-        redisCacheDel(KEYS_CACHE.QUESTION_AND_ANSWERS.ALL)
-    ]).then(results => results.every(item => item === true))
-
-    console.log(`Question And Answers Delete: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -97,20 +78,6 @@ export const sDeleteQuestionAndAnswers = async (questionAndAnswersId: string) =>
 
 // region sGetQuestionAndAnswersOne
 export const sGetQuestionAndAnswersOne = async (questionAndAnswersId: string) => {
-
-    const cachedData = await redisCacheGet(KEYS_CACHE.QUESTION_AND_ANSWERS.BY_ID(questionAndAnswersId))
-
-    if (cachedData) {
-        console.log("Question And Answers: Redis Cache HIT")
-        return {
-            status: 200,
-            success: true,
-            message: 'Successfully retrieved Question And Answers',
-            data: cachedData
-        }
-    }
-
-    console.log("Question And Answers: Redis Cache MISS")
 
     const dbResponse = await prisma.table_question_and_answers.findUnique({
         where: {
@@ -144,9 +111,6 @@ export const sGetQuestionAndAnswersOne = async (questionAndAnswersId: string) =>
         }
     }
 
-    const redisCacheStored = await redisCacheSet(KEYS_CACHE.QUESTION_AND_ANSWERS.BY_ID(questionAndAnswersId), dbResponse)
-    console.log(`Question And Answers: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -157,20 +121,6 @@ export const sGetQuestionAndAnswersOne = async (questionAndAnswersId: string) =>
 
 // region sGetQuestionAndAnswersAll
 export const sGetQuestionAndAnswersAll = async () => {
-
-    const cachedData = await redisCacheGet(KEYS_CACHE.QUESTION_AND_ANSWERS.ALL)
-
-    if (cachedData) {
-        console.log("Question And Answers: Redis Cache HIT")
-        return {
-            status: 200,
-            success: true,
-            message: 'Successfully retrieved Question And Answers',
-            data: cachedData
-        }
-    }
-
-    console.log("Question And Answers: Redis Cache MISS")
 
     const dbResponse = await prisma.table_question_and_answers.findMany({
         orderBy: {
@@ -195,9 +145,6 @@ export const sGetQuestionAndAnswersAll = async () => {
             }
         }
     });
-
-    const redisCacheStored = await redisCacheSet(KEYS_CACHE.QUESTION_AND_ANSWERS.ALL, dbResponse)
-    console.log(`Question And Answers ALL: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 200,

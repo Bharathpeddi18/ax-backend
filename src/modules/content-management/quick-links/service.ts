@@ -1,6 +1,4 @@
 import prisma from "../../../config/prisma.ts";
-import { KEYS_CACHE } from "../../../contants/keys-cache-redis.ts";
-import { redisCacheDel, redisCacheGet, redisCacheSet } from "../../../services/cache-redis.ts";
 import type { T_Quick_Links_Create, T_Quick_Links_Update } from "./types.ts";
 
 // region sCreateQuickLinks
@@ -15,9 +13,6 @@ export const sCreateQuickLinks = async (quickLinksData: T_Quick_Links_Create, cu
             modified_at: new Date(),
         }
     })
-
-    const redisCacheInvalidation = await redisCacheDel(KEYS_CACHE.QUICK_LINKS.ALL)
-    console.log(`Quick Links Create: Redis Cache INVALIDATION: ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 201,
@@ -50,13 +45,6 @@ export const sUpdateQuickLinks = async (quickLinksId: string, quickLinksData: T_
         }
     }
 
-    const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(KEYS_CACHE.QUICK_LINKS.BY_ID(quickLinksId)),
-        redisCacheDel(KEYS_CACHE.QUICK_LINKS.ALL)
-    ]).then(results => results.every(item => item === true))
-
-    console.log(`Quick Links Update: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -80,13 +68,6 @@ export const sDeleteQuickLinks = async (quickLinksId: string) => {
         }
     }
 
-    const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(KEYS_CACHE.QUICK_LINKS.BY_ID(quickLinksId)),
-        redisCacheDel(KEYS_CACHE.QUICK_LINKS.ALL)
-    ]).then(results => results.every(item => item === true))
-
-    console.log(`Quick Links Delete: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -97,20 +78,6 @@ export const sDeleteQuickLinks = async (quickLinksId: string) => {
 
 // region sGetQuickLinksOne
 export const sGetQuickLinksOne = async (quickLinksId: string) => {
-
-    const cachedData = await redisCacheGet(KEYS_CACHE.QUICK_LINKS.BY_ID(quickLinksId))
-
-    if (cachedData) {
-        console.log("Quick Links: Redis Cache HIT")
-        return {
-            status: 200,
-            success: true,
-            message: 'Successfully retrieved Quick Links',
-            data: cachedData
-        }
-    }
-
-    console.log("Quick Links: Redis Cache MISS")
 
     const dbResponse = await prisma.table_quick_links.findUnique({
         where: {
@@ -144,9 +111,6 @@ export const sGetQuickLinksOne = async (quickLinksId: string) => {
         }
     }
 
-    const redisCacheStored = await redisCacheSet(KEYS_CACHE.QUICK_LINKS.BY_ID(quickLinksId), dbResponse)
-    console.log(`Quick Links: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -157,20 +121,6 @@ export const sGetQuickLinksOne = async (quickLinksId: string) => {
 
 // region sGetQuickLinksAll
 export const sGetQuickLinksAll = async () => {
-
-    const cachedData = await redisCacheGet(KEYS_CACHE.QUICK_LINKS.ALL)
-
-    if (cachedData) {
-        console.log("Quick Links: Redis Cache HIT")
-        return {
-            status: 200,
-            success: true,
-            message: 'Successfully retrieved Quick Links',
-            data: cachedData
-        }
-    }
-
-    console.log("Quick Links: Redis Cache MISS")
 
     const dbResponse = await prisma.table_quick_links.findMany({
         orderBy: {
@@ -195,9 +145,6 @@ export const sGetQuickLinksAll = async () => {
             }
         }
     });
-
-    const redisCacheStored = await redisCacheSet(KEYS_CACHE.QUICK_LINKS.ALL, dbResponse)
-    console.log(`Quick Links ALL: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 200,

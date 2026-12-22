@@ -1,6 +1,4 @@
 import prisma from "../../../config/prisma.ts";
-import { KEYS_CACHE } from "../../../contants/keys-cache-redis.ts";
-import { redisCacheDel, redisCacheGet, redisCacheSet } from "../../../services/cache-redis.ts";
 import type { T_Knowledge_Articles_Create, T_Knowledge_Articles_Update } from "./types.ts";
 
 // region sCreateKnowledgeArticles
@@ -15,9 +13,6 @@ export const sCreateKnowledgeArticles = async (knowledgeArticlesData: T_Knowledg
             modified_at: new Date(),
         }
     })
-
-    const redisCacheInvalidation = await redisCacheDel(KEYS_CACHE.KNOWLEDGE_ARTICLES.ALL)
-    console.log(`Knowledge Articles Create: Redis Cache INVALIDATION: ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 201,
@@ -50,13 +45,6 @@ export const sUpdateKnowledgeArticles = async (knowledgeArticlesId: string, know
         }
     }
 
-    const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(KEYS_CACHE.KNOWLEDGE_ARTICLES.BY_ID(knowledgeArticlesId)),
-        redisCacheDel(KEYS_CACHE.KNOWLEDGE_ARTICLES.ALL)
-    ]).then(results => results.every(item => item === true))
-
-    console.log(`Knowledge Articles Update: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -80,13 +68,6 @@ export const sDeleteKnowledgeArticles = async (knowledgeArticlesId: string) => {
         }
     }
 
-    const redisCacheInvalidation = await Promise.all([
-        redisCacheDel(KEYS_CACHE.KNOWLEDGE_ARTICLES.BY_ID(knowledgeArticlesId)),
-        redisCacheDel(KEYS_CACHE.KNOWLEDGE_ARTICLES.ALL)
-    ]).then(results => results.every(item => item === true))
-
-    console.log(`Knowledge Articles Delete: Redis Cache INVALIDATION ${redisCacheInvalidation ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -97,20 +78,6 @@ export const sDeleteKnowledgeArticles = async (knowledgeArticlesId: string) => {
 
 // region sGetKnowledgeArticlesOne
 export const sGetKnowledgeArticlesOne = async (knowledgeArticlesId: string) => {
-
-    const cachedData = await redisCacheGet(KEYS_CACHE.KNOWLEDGE_ARTICLES.BY_ID(knowledgeArticlesId))
-
-    if (cachedData) {
-        console.log("Knowledge Articles: Redis Cache HIT")
-        return {
-            status: 200,
-            success: true,
-            message: 'Successfully retrieved Knowledge Articles',
-            data: cachedData
-        }
-    }
-
-    console.log("Knowledge Articles: Redis Cache MISS")
 
     const dbResponse = await prisma.table_knowledge_articles.findUnique({
         where: {
@@ -144,9 +111,6 @@ export const sGetKnowledgeArticlesOne = async (knowledgeArticlesId: string) => {
         }
     }
 
-    const redisCacheStored = await redisCacheSet(KEYS_CACHE.KNOWLEDGE_ARTICLES.BY_ID(knowledgeArticlesId), dbResponse)
-    console.log(`Knowledge Articles: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
-
     return {
         status: 200,
         success: true,
@@ -157,20 +121,6 @@ export const sGetKnowledgeArticlesOne = async (knowledgeArticlesId: string) => {
 
 // region sGetKnowledgeArticlesAll
 export const sGetKnowledgeArticlesAll = async () => {
-
-    const cachedData = await redisCacheGet(KEYS_CACHE.KNOWLEDGE_ARTICLES.ALL)
-
-    if (cachedData) {
-        console.log("Knowledge Articles: Redis Cache HIT")
-        return {
-            status: 200,
-            success: true,
-            message: 'Successfully retrieved Knowledge Articles',
-            data: cachedData
-        }
-    }
-
-    console.log("Knowledge Articles: Redis Cache MISS")
 
     const dbResponse = await prisma.table_knowledge_articles.findMany({
         orderBy: {
@@ -195,9 +145,6 @@ export const sGetKnowledgeArticlesAll = async () => {
             }
         }
     });
-
-    const redisCacheStored = await redisCacheSet(KEYS_CACHE.KNOWLEDGE_ARTICLES.ALL, dbResponse)
-    console.log(`Knowledge Articles ALL: Redis Cache SET: ${redisCacheStored ? 'PASSED' : 'FAILED'}`)
 
     return {
         status: 200,

@@ -133,6 +133,7 @@ export const sGetUser = async (userId: string) => {
             photo_url: true,
             is_active: true,
             is_archived: true,
+            designation: true,
 
             group: {
                 select: {

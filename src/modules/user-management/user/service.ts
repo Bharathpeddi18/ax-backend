@@ -3,7 +3,7 @@ import { createPassword } from "../../../helpers/password.ts";
 import { T_UserCreate, T_UserUpdate } from "./types.ts";
 
 // region sCreateUser
-    export const sCreateUser = async (data: T_UserCreate, currentUserId: string) => {
+export const sCreateUser = async (data: T_UserCreate, currentUserId: string) => {
     const {password ,...userData} = data
 
     const passwordHash = await createPassword(password)

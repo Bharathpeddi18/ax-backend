@@ -221,7 +221,25 @@ model table_calendar {
   creator  table_users @relation("CalendarCreator", fields: [created_by], references: [id], onUpdate: NoAction)
   modifier table_users @relation("CalendarModifier", fields: [modified_by], references: [id], onUpdate: NoAction)
 
-  @@index([start_date, end_date])
-  @@index([created_by])
+  @@schema("schema_content_management")
+}
+
+model table_policy_memo_guidelines {
+  id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title String @db.VarChar(255)
+
+  type      String  @db.VarChar(20)
+  parent_id String? @db.Uuid
+
+  storage_key String? @db.VarChar(1000)
+
+  created_by  String    @db.Uuid
+  created_at  DateTime  @db.Timestamptz(6)
+  modified_by String?   @db.Uuid
+  modified_at DateTime? @db.Timestamptz(6)
+
+  parent   table_policy_memo_guidelines?  @relation("policy_memo_guidelines_tree", fields: [parent_id], references: [id], onDelete: Restrict)
+  children table_policy_memo_guidelines[] @relation("policy_memo_guidelines_tree")
+
   @@schema("schema_content_management")
 }

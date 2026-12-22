@@ -7,6 +7,10 @@ export const KEYS_CACHE = {
         ALL: 'knowledge_articles:all',
         BY_ID:(id:string) => `knowledge_articles:${id}`
     },
+    QUESTION_AND_ANSWERS: {
+        ALL: 'question_and_answers:all',
+        BY_ID:(id:string) => `question_and_answers:${id}`
+    },
     QUICK_LINKS: {
         ALL: 'quick_links:all',
         BY_ID:(id:string) => `quick_links:${id}`

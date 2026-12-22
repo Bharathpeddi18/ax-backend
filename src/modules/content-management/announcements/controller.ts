@@ -1,20 +1,20 @@
 import { NextFunction, Request, Response } from "express";
-import * as announcementService from "./service.ts";
-import { S_AnnouncementCreate, S_AnnouncementUpdate } from "./schema.ts";
+import * as announcementsService from "./service.ts";
+import { S_AnnouncementsCreate, S_AnnouncementsUpdate } from "./schema.ts";
 import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
 import { blobDelete, blobDownload, blobUpload } from "../../../services/azure-blob.ts";
 import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 
 
-// region cCreateAnnouncement
-export const cCreateAnnouncement = async (req: Request, res: Response) => {
+// region cCreateAnnouncements
+export const cCreateAnnouncements = async (req: Request, res: Response) => {
     try {
-        const validatedSchema = S_AnnouncementCreate.safeParse(req.body)
+        const validatedSchema = S_AnnouncementsCreate.safeParse(req.body)
         if (!validatedSchema.success) {
             return res.status(400).json({
                 success: false,
-                message: `Invalid Announcement data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
+                message: `Invalid Announcements data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
             })
         }
 
@@ -26,31 +26,31 @@ export const cCreateAnnouncement = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSCreateAnnouncement = await announcementService.sCreateAnnouncement(validatedSchema.data, currentUserId)
+        const resultSCreateAnnouncements = await announcementsService.sCreateAnnouncements(validatedSchema.data, currentUserId)
 
-        return res.status(resultSCreateAnnouncement.status).json({
-            success: resultSCreateAnnouncement.success,
-            message: resultSCreateAnnouncement.message,
-            data: resultSCreateAnnouncement?.data,
+        return res.status(resultSCreateAnnouncements.status).json({
+            success: resultSCreateAnnouncements.success,
+            message: resultSCreateAnnouncements.message,
+            data: resultSCreateAnnouncements?.data,
         })
     }
     catch(error: any) {
         return res.status(500).json({
             success: false,
-            message: `Failed to create Announcement: ${error}`,
+            message: `Failed to create Announcements: ${error}`,
         })
     }
 };
 
-// region cUpdateAnnouncement
-export const cUpdateAnnouncement = async (req: Request, res: Response) => {
+// region cUpdateAnnouncements
+export const cUpdateAnnouncements = async (req: Request, res: Response) => {
     try{
-        const validatedSchema = S_AnnouncementUpdate.safeParse(req.body)
+        const validatedSchema = S_AnnouncementsUpdate.safeParse(req.body)
 
         if(!validatedSchema.success){
             return res.status(400).json({
                 success: false,
-                message: `Invalid Announcement data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
+                message: `Invalid Announcements data: ${validatedSchema.error.issues.map(error => `${error.path}: ${error.message}`).join(',')}`,
             })
         }
 
@@ -62,70 +62,70 @@ export const cUpdateAnnouncement = async (req: Request, res: Response) => {
             })
         }
 
-        const resultSUpdateAnnouncement = await announcementService.sUpdateAnnouncement(String(req.params.id),validatedSchema.data, currentUserId)
+        const resultSUpdateAnnouncements = await announcementsService.sUpdateAnnouncements(String(req.params.id),validatedSchema.data, currentUserId)
 
-        return res.status(resultSUpdateAnnouncement.status).json({
-            success: resultSUpdateAnnouncement.success,
-            message: resultSUpdateAnnouncement.message,
-            data: resultSUpdateAnnouncement?.data
+        return res.status(resultSUpdateAnnouncements.status).json({
+            success: resultSUpdateAnnouncements.success,
+            message: resultSUpdateAnnouncements.message,
+            data: resultSUpdateAnnouncements?.data
         })
     }
     catch(error:any){
         return res.status(500).json({
             success: false,
-            message: `Failed to update Announcement: ${error}`
+            message: `Failed to update Announcements: ${error}`
         })
     }
 }
 
-// region cDeleteAnnouncement
-export const cDeleteAnnouncement = async (req: Request, res: Response) => {
+// region cDeleteAnnouncements
+export const cDeleteAnnouncements = async (req: Request, res: Response) => {
     try{
-        const resultSDeleteAnnouncement = await announcementService.sDeleteAnnouncement(String(req.params.id))
+        const resultSDeleteAnnouncements = await announcementsService.sDeleteAnnouncements(String(req.params.id))
 
-        return res.status(resultSDeleteAnnouncement.status).json({
-            success: resultSDeleteAnnouncement.success,
-            message: resultSDeleteAnnouncement.message,
-            data: resultSDeleteAnnouncement?.data
+        return res.status(resultSDeleteAnnouncements.status).json({
+            success: resultSDeleteAnnouncements.success,
+            message: resultSDeleteAnnouncements.message,
+            data: resultSDeleteAnnouncements?.data
         })
 
     }
     catch(error:any){
         return res.status(500).json({
             success: false,
-            message: `Failed to delete Announcement: ${error}`
+            message: `Failed to delete Announcements: ${error}`
         })
     }
 }
 
-// region cGetAnnouncement
-export const cGetAnnouncement = async (req: Request, res: Response) => {
+// region cGetAnnouncementsOne
+export const cGetAnnouncementsOne = async (req: Request, res: Response) => {
     try {
-        const resultSGetAnnouncement = await announcementService.sGetAnnouncement(String(req.params.id))
+        const resultSGetAnnouncementsOne = await announcementsService.sGetAnnouncementsOne(String(req.params.id))
 
-        return res.status(resultSGetAnnouncement.status).json({
-            success: resultSGetAnnouncement.success,
-            message: resultSGetAnnouncement.message,
-            data: resultSGetAnnouncement?.data,
+        return res.status(resultSGetAnnouncementsOne.status).json({
+            success: resultSGetAnnouncementsOne.success,
+            message: resultSGetAnnouncementsOne.message,
+            data: resultSGetAnnouncementsOne?.data,
         })
     }
     catch(error: any) {
         return res.status(500).json({
             success: false,
-            message: `Failed to retrieve Announcement: ${error}`
+            message: `Failed to retrieve Announcements: ${error}`
         })
     }
 };
 
-// region cGetAnnouncementALL
-export const cGetAnnouncementAll = async (req: Request, res: Response) => {
+// region cGetAnnouncementsALL
+export const cGetAnnouncementsAll = async (req: Request, res: Response) => {
     try {
-        const resultSGetAnnouncementAll = await announcementService.sGetAnnouncementAll()
+        const resultSGetAnnouncementsAll = await announcementsService.sGetAnnouncementsAll()
 
         return res.status(200).json({
-            success: resultSGetAnnouncementAll.success,
-            message: resultSGetAnnouncementAll.message,
-            data: resultSGetAnnouncementAll?.data,
+            success: resultSGetAnnouncementsAll.success,
+            message: resultSGetAnnouncementsAll.message,
+            data: resultSGetAnnouncementsAll?.data,
         })
     }
     catch(error: any){
@@ -136,8 +136,8 @@ export const cGetAnnouncementAll = async (req: Request, res: Response) => {
     }
 }
 
-// region cUploadAnnouncementFile
-export const cUploadAnnouncementFile = async (req: Request,res: Response,next: NextFunction) => {
+// region cUploadAnnouncementsFile
+export const cUploadAnnouncementsFile = async (req: Request,res: Response,next: NextFunction) => {
 
     try {
 
@@ -168,8 +168,8 @@ export const cUploadAnnouncementFile = async (req: Request,res: Response,next: N
     }
 }
 
-// region cDownloadAnnouncementFile
-export const cDownloadAnnouncementFile = async (req: Request,res: Response,next: NextFunction) => {
+// region cDownloadAnnouncementsFile
+export const cDownloadAnnouncementsFile = async (req: Request,res: Response,next: NextFunction) => {
     try{
         const blobName = req.params.blobName
 
@@ -210,8 +210,8 @@ export const cDownloadAnnouncementFile = async (req: Request,res: Response,next:
     }
 }
 
-// region cDeleteAnnouncementFile
-export const cDeleteAnnouncementFile = async (req: Request,res: Response,next: NextFunction) => {
+// region cDeleteAnnouncementsFile
+export const cDeleteAnnouncementsFile = async (req: Request,res: Response,next: NextFunction) => {
     try{
         const blobName = req.params.blobName
 

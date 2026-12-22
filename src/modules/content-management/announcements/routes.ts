@@ -1,16 +1,16 @@
 import { Router } from "express";
-import * as announcementController from "./controller.ts";
+import * as announcementsController from "./controller.ts";
 import { authorization } from "../../../middlewares/authorization.ts";
-import { PERMISSIONS } from "../../../contants/permissions.ts";
+import { KEYS_PERMISSIONS } from "../../../contants/keys-permissions.ts";
 
-const rAnnouncement = Router()
+const rAnnouncements = Router()
 
-rAnnouncement.post(`/`, authorization(PERMISSIONS.ANNOUNCEMENT_CREATE), announcementController.cCreateAnnouncement)
-rAnnouncement.put(`/:id`,  authorization(PERMISSIONS.ANNOUNCEMENT_UPDATE), announcementController.cUpdateAnnouncement)
-rAnnouncement.delete('/:id',  authorization(PERMISSIONS.ANNOUNCEMENT_DELETE), announcementController.cDeleteAnnouncement)
-rAnnouncement.get('/:id',  authorization(PERMISSIONS.ANNOUNCEMENT_READ), announcementController.cGetAnnouncement)
-rAnnouncement.get(`/`,  authorization(PERMISSIONS.ANNOUNCEMENT_READ), announcementController.cGetAnnouncementAll)
-rAnnouncement.get('/file/:blobName',  authorization(PERMISSIONS.ANNOUNCEMENT_READ), announcementController.cDownloadAnnouncementFile)
-rAnnouncement.delete('/file/:blobName',  authorization(PERMISSIONS.ANNOUNCEMENT_READ), announcementController.cDeleteAnnouncementFile)
+rAnnouncements.post(`/`, authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.CREATE), announcementsController.cCreateAnnouncements)
+rAnnouncements.put(`/:id`,  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.UPDATE), announcementsController.cUpdateAnnouncements)
+rAnnouncements.delete('/:id',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.DELETE), announcementsController.cDeleteAnnouncements)
+rAnnouncements.get('/:id',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cGetAnnouncementsOne)
+rAnnouncements.get(`/`,  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cGetAnnouncementsAll)
+rAnnouncements.get('/file/:blobName',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cDownloadAnnouncementsFile)
+rAnnouncements.delete('/file/:blobName',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cDeleteAnnouncementsFile)
 
-export default rAnnouncement
+export default rAnnouncements

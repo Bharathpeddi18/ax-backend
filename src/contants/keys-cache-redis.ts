@@ -1,0 +1,14 @@
+export const KEYS_CACHE = {
+    ANNOUNCEMENTS: {
+        ALL: 'announcements:all',
+        BY_ID:(id:string) => `announcements:${id}`
+    },
+    KNOWLEDGE_ARTICLES: {
+        ALL: 'knowledge_articles:all',
+        BY_ID:(id:string) => `knowledge_articles:${id}`
+    },
+    QUICK_LINKS: {
+        ALL: 'quick_links:all',
+        BY_ID:(id:string) => `quick_links:${id}`
+    }
+} as const

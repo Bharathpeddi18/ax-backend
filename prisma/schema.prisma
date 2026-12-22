@@ -17,6 +17,7 @@ model table_users {
   gender        String  @db.VarChar(20)
   email         String? @unique(map: "users_table_email_key") @db.VarChar(255)
   mobile_number String  @unique(map: "users_table_mobile_key") @db.VarChar(20)
+  designation   String  @db.VarChar(255)
   photo_url     String?
   password_hash String
   group_id      String  @db.Uuid

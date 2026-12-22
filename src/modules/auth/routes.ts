@@ -6,7 +6,7 @@ const rAuth = Router()
 
 rAuth.post('/login', rateLimiterUserLogin, cUserLogin)
 rAuth.get('/me', cUserMe)
-rAuth.get('/logout', cUserLogOut)
+rAuth.post('/logout', cUserLogOut)
 rAuth.post('/token-access-regenerate', cRegenerateTokenAccess)
 
 export default rAuth

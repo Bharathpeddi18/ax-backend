@@ -5,6 +5,7 @@ export interface I_Policy_Memo_Guidelines {
     type: string
     parent_id: string | null
     storage_key: string | null
+    is_archived: boolean
     created_by: string
     created_at: Date
     modified_by: string

@@ -3,7 +3,7 @@ export interface I_Calendar {
     id: string
     title: string
     description: string
-    type: string
+    type: "event" | "meeting" | "training" | 'general'
     start_date: Date
     end_date: Date
     is_all_day: boolean

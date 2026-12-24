@@ -20,22 +20,24 @@ export const sCreatePolicyMemoGuidelines = async (
             }
         });
 
-        if (!parentFolder || parentFolder.type !== "FOLDER") {
+        if (!parentFolder || parentFolder.type !== "folder") {
             throw new Error("Invalid parent folder");
         }
     }
 
-    if (policyMemoGuidelinesData.type === "FOLDER" && policyMemoGuidelinesData.storage_key) {
+    if (policyMemoGuidelinesData.type === "folder" && policyMemoGuidelinesData.storage_key) {
         throw new Error("Folder cannot have a storage key");
     }
 
-    if (policyMemoGuidelinesData.type === "FILE" && !policyMemoGuidelinesData.storage_key) {
+    if (policyMemoGuidelinesData.type === "file" && !policyMemoGuidelinesData.storage_key) {
         throw new Error("File must have a storage key");
     }
 
+    const { parent_id, ...rest } = policyMemoGuidelinesData;
     const dbResponse = await prisma.table_policy_memo_guidelines.create({
         data: {
-            ...policyMemoGuidelinesData,
+            ...rest,
+            ...(parent_id ? { parent: { connect: { id: parent_id } } } : {}),
             created_by: currentUserId,
             created_at: new Date(),
             modified_by: currentUserId,
@@ -80,21 +82,21 @@ export const sUpdatePolicyMemoGuidelines = async (
             }
         });
 
-        if (!parentFolder || parentFolder.type !== "FOLDER") {
+        if (!parentFolder || parentFolder.type !== "folder") {
             throw new Error("Invalid parent folder");
         }
     }
 
-    if (policyMemoGuidelinesData.type === "FOLDER" && policyMemoGuidelinesData.storage_key) {
+    if (policyMemoGuidelinesData.type === "folder" && policyMemoGuidelinesData.storage_key) {
         throw new Error("Folder cannot have a storage key");
     }
 
-    if (policyMemoGuidelinesData.type === "FILE" && !policyMemoGuidelinesData.storage_key) {
+    if (policyMemoGuidelinesData.type === "file" && !policyMemoGuidelinesData.storage_key) {
         throw new Error("File must have a storage key");
     }
 
     // Prevent moving a folder into itself or its descendants
-    if (existingItem.type === "FOLDER" && policyMemoGuidelinesData.parent_id) {
+    if (existingItem.type === "folder" && policyMemoGuidelinesData.parent_id) {
         let currentParentId: string | null = policyMemoGuidelinesData.parent_id;
 
         while (currentParentId) {
@@ -115,9 +117,13 @@ export const sUpdatePolicyMemoGuidelines = async (
         }
     }
 
+    const { parent_id, ...rest } = policyMemoGuidelinesData;
     const dbResponse = await prisma.table_policy_memo_guidelines.update({
         data: {
-            ...policyMemoGuidelinesData,
+            ...rest,
+            ...(parent_id
+                ? { parent: { connect: { id: parent_id } } }
+                : { parent: { disconnect: true } }),
             modified_by: currentUserId,
             modified_at: new Date(),
         },

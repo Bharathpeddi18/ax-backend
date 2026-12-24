@@ -2,7 +2,7 @@
 export interface I_Policy_Memo_Guidelines {
     id: string
     title: string
-    type: string
+    type: 'file' | 'folder'
     parent_id: string | null
     storage_key: string | null
     is_archived: boolean

@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser"
 import rAI from "./modules/ai/routes.ts"
 import { authentication } from "./middlewares/authentication.ts"
 import { API_KEYS } from "./contants/keys-api.ts"
+import rBlob from "./modules/blob/routes.ts"
 
 const app = express()
 
@@ -29,6 +30,9 @@ app.use('/api/auth', rAuth)
 
 
 app.use('/api/user', authentication, rUser)
+
+
+app.use(`/api/${API_KEYS.BLOB.TITLE}`, authentication, rBlob)
 
 
 app.use(`/api/${API_KEYS.CONTENT_MANAGEMENT.TITLE}`, authentication, rContentManagement)

@@ -211,7 +211,6 @@ model table_calendar {
   end_date        DateTime @db.Timestamptz(6)
   is_all_day      Boolean  @default(false)
   location        String   @db.VarChar(255)
-  recurrence_rule String   @db.VarChar(1000)
 
   created_at  DateTime @db.Timestamptz(6)
   modified_at DateTime @db.Timestamptz(6)

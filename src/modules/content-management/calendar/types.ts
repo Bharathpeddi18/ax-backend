@@ -8,7 +8,7 @@ export interface I_Calendar {
     end_date: Date
     is_all_day: boolean
     location: string
-    recurrence_rule: string
+    // recurrence_rule: string
     created_by: string
     created_at: Date
     modified_by: string

@@ -9,7 +9,7 @@ export const S_Calendar_Create = z.object({
     end_date: z.coerce.date(),
     is_all_day: z.boolean(),
     location: z.string().trim().max(255).min(1).max(255),
-    recurrence_rule: z.string().trim().max(1000)
+    // recurrence_rule: z.string().trim().max(1000)
 })
 
 export const S_Calendar_Update = z.object({
@@ -20,5 +20,5 @@ export const S_Calendar_Update = z.object({
     end_date: z.coerce.date(),
     is_all_day: z.boolean(),
     location: z.string().trim().max(255),
-    recurrence_rule: z.string().trim().max(1000),
+    // recurrence_rule: z.string().trim().max(1000),
 })

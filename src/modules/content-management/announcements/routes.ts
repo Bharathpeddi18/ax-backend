@@ -10,7 +10,5 @@ rAnnouncements.put(`/:id`,  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.UP
 rAnnouncements.delete('/:id',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.DELETE), announcementsController.cDeleteAnnouncements)
 rAnnouncements.get('/:id',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cGetAnnouncementsOne)
 rAnnouncements.get(`/`,  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cGetAnnouncementsAll)
-rAnnouncements.get('/file/:blobName',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cDownloadAnnouncementsFile)
-rAnnouncements.delete('/file/:blobName',  authorization(KEYS_PERMISSIONS.CONTENT_MANAGEMENT.READ), announcementsController.cDeleteAnnouncementsFile)
 
 export default rAnnouncements

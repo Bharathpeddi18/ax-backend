@@ -1,8 +1,9 @@
-import blobServiceClient from "../config/azure-blob.ts"
+import blobServiceClient, { BLOB_CONTAINER_NAME } from "../config/azure-blob.ts";
 
-export const blobUpload = async (containerName: string,blobName: string, fileBuffer: Buffer, contentType: string) => {
-    const containerClient = blobServiceClient.getContainerClient(containerName)
-    const blobBlockClient = containerClient.getBlockBlobClient(blobName)
+export const blobUpload = async (blobName: string, fileBuffer: Buffer, contentType: string) => {
+    const containerClient = blobServiceClient.getContainerClient(BLOB_CONTAINER_NAME);
+    await containerClient.createIfNotExists();
+    const blobBlockClient = containerClient.getBlockBlobClient(blobName);
     await blobBlockClient.uploadData(fileBuffer, {
         blobHTTPHeaders: {
             blobContentType: contentType
@@ -10,29 +11,29 @@ export const blobUpload = async (containerName: string,blobName: string, fileBuf
         conditions: {
             ifNoneMatch: '*'
         }
-    })
+    });
 
     return {
         blobName: blobName,
-        containerName: containerName,
+        containerName: BLOB_CONTAINER_NAME,
         url: blobBlockClient.url
-    }
-}
+    };
+};
 
-export const blobDownload = async (containerName: string, blobName: string ) => {
-    const containerClient = blobServiceClient.getContainerClient(containerName)
-    const blobClient = containerClient.getBlobClient(blobName)
+export const blobDownload = async (blobName: string) => {
+    const containerClient = blobServiceClient.getContainerClient(BLOB_CONTAINER_NAME);
+    const blobClient = containerClient.getBlobClient(blobName);
 
-    const response = await blobClient.download()
+    const response = await blobClient.download();
 
-    return response
-}
+    return response;
+};
 
-export const blobDelete = async (containerName: string, blobName: string ) => {
-    const containerClient = blobServiceClient.getContainerClient(containerName)
-    const blobClient = containerClient.getBlobClient(blobName)
+export const blobDelete = async (blobName: string) => {
+    const containerClient = blobServiceClient.getContainerClient(BLOB_CONTAINER_NAME);
+    const blobClient = containerClient.getBlobClient(blobName);
 
-    const response = await blobClient.deleteIfExists()
+    const response = await blobClient.deleteIfExists();
 
-    return response.succeeded
-}
+    return response.succeeded;
+};

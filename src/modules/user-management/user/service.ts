@@ -197,3 +197,37 @@ export const sGetUserAll = async () => {
         data: dbResponse
     }
 }
+
+export const sSearchUser = async (search:string, limit: number) => {
+    
+    const dbResponse = await prisma.table_users.findMany({
+        select: {
+            id: true,
+            first_name: true,
+            last_name: true,
+            gender: true,
+            email: true,
+            mobile_number: true,
+            photo_url: true,
+            is_active: true,
+            is_archived: true,
+            designation: true,
+        },
+        where: {
+            is_active: true,
+            is_archived: false,
+            OR: [
+                {first_name: {contains: search, mode: 'insensitive'}},
+                {last_name: {contains: search, mode: 'insensitive'}},
+            ]
+        },
+        take: limit
+    })
+
+    return {
+        status: 200,
+        success: true,
+        message: 'Successfully retrived Users',
+        data: dbResponse
+    }
+}

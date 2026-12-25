@@ -27,3 +27,8 @@ export const S_UserUpdate = z.object({
     group_id: z.string().uuid(),
     designation: z.string().trim().min(1).max(255),
 });
+
+export const S_UserSearch = z.object({
+    search: z.string().trim().min(3, 'Minimum of 3 characters required'),
+    limit: z.coerce.number().int().min(1).max(50).default(10)
+})

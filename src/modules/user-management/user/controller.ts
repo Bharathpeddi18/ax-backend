@@ -1,7 +1,8 @@
 import { Request, Response } from "express";
-import { S_UserCreate, S_UserUpdate } from "./schema.ts"
+import { S_UserCreate, S_UserSearch, S_UserUpdate } from "./schema.ts"
 import { getUserIdFromTokenAccess } from "../../../helpers/token.ts";
-import { sCreateUser, sUpdateUser, sArchiveUser, sGetUser, sGetUserAll } from "./service.ts";
+import { sCreateUser, sUpdateUser, sArchiveUser, sGetUser, sGetUserAll, sSearchUser } from "./service.ts";
+import { success } from "zod";
 
 // region cCreateUser
 export const cCreateUser = async (req: Request, res: Response) => {
@@ -137,6 +138,38 @@ export const cGetUserAll = async (req: Request, res: Response) => {
         return res.status(500).json({
             success: false,
             message: `Failed to retrieve Users: ${error}`
+        })
+    }
+}
+
+// region SearchUser
+export const cSearchUser = async (req: Request, res: Response) => {
+
+    try{
+
+        const validatedSchema = S_UserSearch.safeParse(req.query)
+        if (!validatedSchema.success) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid User data',
+                errors: validatedSchema.error.issues.map(issue => ({ "field": issue.path.join('.'), "message": issue.message }))
+            })
+        }
+
+        const resultSSearchUser = await sSearchUser(validatedSchema.data.search, validatedSchema.data.limit)
+
+        return res.status(resultSSearchUser.status).json({
+            success: resultSSearchUser.success,
+            message: resultSSearchUser.message,
+            data: resultSSearchUser?.data,
+        })
+
+        
+    }
+    catch(error: any){
+        return res.status(500).json({
+            success: false,
+            message: `Failed to search user: ${error}`
         })
     }
 }

@@ -40,4 +40,5 @@ app.use(`/api/${API_KEYS.CONTENT_MANAGEMENT.TITLE}`, authentication, rContentMan
 
 app.use('/api/ai', authentication, rAI)
 
+
 export default app;

@@ -219,7 +219,6 @@ export const sSearchUser = async (search:string, limit: number) => {
             OR: [
                 {first_name: {contains: search, mode: 'insensitive'}},
                 {last_name: {contains: search, mode: 'insensitive'}},
-                {mobile_number: {contains: search, mode: 'insensitive'}}
             ]
         },
         take: limit

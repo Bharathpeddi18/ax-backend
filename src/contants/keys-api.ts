@@ -2,6 +2,12 @@ export const API_KEYS = {
     BLOB: {
         TITLE: 'blob'
     },
+    GROUP: {
+        TITLE: 'group'
+    },
+    PERMISSION: {
+        TITLE: 'permission'
+    },
     CONTENT_MANAGEMENT: {
         TITLE: 'content-management',
         ANNOUNCEMENTS: {

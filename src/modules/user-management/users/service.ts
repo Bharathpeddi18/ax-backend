@@ -139,12 +139,11 @@ export const sGetUser = async (userId: string) => {
                 select: {
                     id: true,
                     title: true,
-                    code: true,
                     group_permissions: {
                         select: {
                             permission: {
                                 select: {
-                                    code: true
+                                    title: true
                                 }
                             }
                         }
@@ -173,7 +172,7 @@ export const sGetUser = async (userId: string) => {
             ...user,
             group: groupDetails,
             permissions: group_permissions.map(
-                item => item.permission.code
+                item => item.permission.title
             )
         }
     }
@@ -182,11 +181,36 @@ export const sGetUser = async (userId: string) => {
 // region sGetUserAll
 export const sGetUserAll = async () => {
     const dbResponse = await prisma.table_users.findMany({
+        select: {
+            id: true,
+            first_name: true,
+            last_name: true,
+            gender: true,
+            email: true,
+            mobile_number: true,
+            photo_url: true,
+            is_active: true,
+            is_archived: true,
+            designation: true,
+
+            group: {
+                select: {
+                    id: true,
+                    title: true,
+                    group_permissions: {
+                        select: {
+                            permission: {
+                                select: {
+                                    title: true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         orderBy:{
             modified_at: 'desc'
-        },
-        omit: {
-            password_hash: true
         }
     })
 

@@ -65,7 +65,6 @@ model table_users {
 model table_permissions {
   id    String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title String @unique @db.VarChar(100)
-  code  String @unique @db.VarChar(100)
 
   group_permissions table_mapping_group_permissions[]
 
@@ -75,7 +74,6 @@ model table_permissions {
 model table_groups {
   id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title       String  @unique @db.VarChar(100)
-  code        String  @unique @db.VarChar(50)
   description String?
 
   users             table_users[]

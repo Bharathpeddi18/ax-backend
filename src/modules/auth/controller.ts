@@ -2,7 +2,7 @@ import { Request, Response } from "express"
 import { S_Login } from "./schema.ts"
 import { generateTokenAccess, hashTokenRefresh } from "../../helpers/token.ts"
 import { sGetUserIdByValidRefreshToken, sRegenerateTokenAccess, sRevokeTokenRefresh, sUserLogin } from "./service.ts"
-import { sGetUser } from "../user-management/user/service.ts"
+import { sGetUser } from "../user-management/users/service.ts"
 
 // region cUserLogin
 export const cUserLogin = async (req: Request, res: Response) => {
@@ -176,7 +176,7 @@ export const cUserMe = async (req: Request, res: Response) => {
             maxAge: 15 * 60 * 1000,
             path: "/api"
         });
-        
+
         return res.status(resultSGetUser.status).json({
             success: resultSGetUser.success,
             message: resultSGetUser.message,

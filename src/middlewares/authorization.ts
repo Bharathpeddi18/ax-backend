@@ -25,7 +25,7 @@ export const authorization = (permission: PermissionCode) => {
                         group_permissions: {
                             some: {
                                 permission: {
-                                    code: permission
+                                    title: permission
                                 }
                             }
                         }
